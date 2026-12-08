@@ -2,6 +2,8 @@ from BaseClasses import CollectionState
 from test.bases import WorldTestBase
 from typing import TYPE_CHECKING
 
+from ..upgrades import UPGRADE_ITEMS, WEAPON_UPGRADE, PICTOS_UPGRADE
+
 class ClairObscurTestBase(WorldTestBase):
     """
     Shared base for every preset test
@@ -18,23 +20,18 @@ class ClairObscurTestBase(WorldTestBase):
         self.collect_all_but(item_name, state)
         return state
 
-    def collect_all_but_pictos(self, state: CollectionState) -> None:
-        picto_names = self.world.item_name_groups["Picto"]
+    def collect_all_but_upgrades(self, state: CollectionState) -> None:
         for item in self.multiworld.get_items():
-            if item.name not in picto_names:
+            if item.name not in UPGRADE_ITEMS:
                 state.collect(item)
 
-    def collect_pictos(self, amount: int, state: CollectionState) -> None:
-        picto_names = self.world.item_name_groups["Picto"]
-        collected = 0
+    def collect_upgrades(self, weapon: int, pictos: int, state: CollectionState) -> None:
+        wanted = {WEAPON_UPGRADE: weapon, PICTOS_UPGRADE: pictos}
         for item in self.multiworld.itempool:
-            if collected >= amount:
-                break
-            if item.name in picto_names:
+            if wanted.get(item.name, 0) > 0:
                 state.collect(item)
-                collected += 1
-        self.assertEqual(amount, collected, f"only {collected} pictos available, needed {amount}")
-
+                wanted[item.name] -= 1
+        self.assertEqual({WEAPON_UPGRADE: 0, PICTOS_UPGRADE: 0}, wanted, "not enough upgrades in the pool")
 
 if TYPE_CHECKING:
     MixinBase = ClairObscurTestBase

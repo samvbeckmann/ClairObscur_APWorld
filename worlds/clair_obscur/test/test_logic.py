@@ -1,4 +1,7 @@
-from . import ClairObscurTestBase
+import unittest
+
+from . import ClairObscurTestBase, MixinBase
+from ..upgrades import UPGRADE_ITEMS, effective_upgrade_count, upgrade_levels, upgrades_needed
 from ..game_data import data
 
 
@@ -42,44 +45,90 @@ class TestDataDrivenConditions(ClairObscurTestBase):
                                      f"{location_name} opens without {item_name}")
 
 
-class TestPictoGating(ClairObscurTestBase):
-    options = {"goal": "simon", "exclude_endgame_locations": "included"}
+class TestUpgradeCurve(unittest.TestCase):
 
-    def test_convert_pictos_formula(self) -> None:
-        # scale by order received, one region level costs 5.8 pictos rounded up
-        self.assertEqual(0, self.world.convert_pictos(1))
-        self.assertEqual(6, self.world.convert_pictos(2))
-        self.assertEqual(186, self.world.convert_pictos(33))
+    def test_default_curve_is_one_level_per_upgrade(self) -> None:
+        self.assertEqual(list(range(1, 34)), upgrade_levels(32, 33))
 
-    def test_pool_holds_enough_pictos_for_the_deepest_region(self) -> None:
-        deepest = max(region.pictos_level for region in data.regions.values())
-        available = len(self.world.item_name_groups["Picto"])
-        self.assertGreaterEqual(available, self.world.convert_pictos(deepest),
-                                "not enough pictos in the pool to ever reach the deepest region")
+    def test_fewer_upgrades_still_reach_the_max_level(self) -> None:
+        for count in [1, 4, 8, 11, 16, 31]:
+            with self.subTest(count=count):
+                levels = upgrade_levels(count, 33)
+                self.assertEqual(count + 1, len(levels))
+                self.assertEqual(1, levels[0])
+                self.assertEqual(33, levels[-1])
+                self.assertEqual(levels, sorted(levels))
 
-    def test_picto_threshold_is_exact(self) -> None:
+    def test_count_is_capped_so_every_upgrade_raises_the_level(self) -> None:
+        self.assertEqual(11, effective_upgrade_count(32, 12))
+        self.assertEqual(32, effective_upgrade_count(32, 33))
+        levels = upgrade_levels(effective_upgrade_count(32, 12), 12)
+        self.assertEqual(len(levels), len(set(levels)))
+
+    def test_upgrades_needed(self) -> None:
+        levels = upgrade_levels(8, 33)  # 1, 5, 9, ... 33
+        self.assertEqual(0, upgrades_needed(levels, 1))
+        self.assertEqual(1, upgrades_needed(levels, 2))
+        self.assertEqual(1, upgrades_needed(levels, 5))
+        self.assertEqual(2, upgrades_needed(levels, 6))
+        self.assertEqual(8, upgrades_needed(levels, 33))
+        self.assertEqual(8, upgrades_needed(levels, 40), "past the curve needs everything")
+
+
+class GearGatingAssertions(MixinBase):
+
+    def one_region_per_level(self) -> dict[int, str]:
         one_per_level = {}
         for region_name, region_data in data.regions.items():
-            if region_data.pictos_level > 1:
+            if region_data.pictos_level > 1 and region_name in self.multiworld.regions.region_cache[self.player]:
                 one_per_level.setdefault(region_data.pictos_level, region_name)
+        return one_per_level
 
-        for level, region_name in sorted(one_per_level.items()):
-            required = self.world.convert_pictos(level)
+    def test_pool_holds_every_upgrade(self) -> None:
+        names = [item.name for item in self.multiworld.itempool]
+        for upgrade in UPGRADE_ITEMS:
+            self.assertEqual(self.world.upgrade_count, names.count(upgrade))
+
+    def test_upgrade_threshold_is_exact_and_needs_both_kinds(self) -> None:
+        for level, region_name in sorted(self.one_region_per_level().items()):
+            required = self.world.upgrades_needed(level)
+            if required == 0:
+                continue
             for entrance in self.multiworld.get_region(region_name, self.player).entrances:
-                with self.subTest(region=region_name, level=level, pictos=required - 1):
-                    state = self.empty_state()
-                    self.collect_all_but_pictos(state)
-                    self.collect_pictos(required - 1, state)
-                    self.assertFalse(entrance.access_rule(state),
-                                     f"{entrance.name} opens with only {required - 1} pictos")
+                for weapon, pictos, opens in [(required - 1, required, False), (required, required - 1, False),
+                                              (required, required, True)]:
+                    with self.subTest(region=region_name, level=level, weapon=weapon, pictos=pictos):
+                        state = self.empty_state()
+                        self.collect_all_but_upgrades(state)
+                        self.collect_upgrades(weapon, pictos, state)
+                        self.assertEqual(opens, entrance.access_rule(state),
+                                         f"{entrance.name} with {weapon} weapon / {pictos} pictos upgrades")
 
-                with self.subTest(region=region_name, level=level, pictos=required):
-                    state = self.empty_state()
-                    self.collect_all_but_pictos(state)
-                    self.collect_pictos(required, state)
-                    self.assertTrue(entrance.access_rule(state),
-                                    f"{entrance.name} stays shut with {required} pictos")
+    def test_pictos_do_not_gate_anything(self) -> None:
+        state = self.empty_state()
+        for item in self.multiworld.get_items():
+            if item.name not in self.world.item_name_groups["Picto"] or item.name == "Painted Power":
+                state.collect(item)
+        for location in self.multiworld.get_locations(self.player):
+            with self.subTest(location=location.name):
+                self.assertTrue(location.can_reach(state), location.name)
 
+
+class TestGearGatingDefault(GearGatingAssertions, ClairObscurTestBase):
+    options = {"goal": "simon", "exclude_endgame_locations": "included"}
+
+
+class TestGearGatingFewUpgrades(GearGatingAssertions, ClairObscurTestBase):
+    options = {"goal": "simon", "exclude_endgame_locations": "included", "progressive_upgrade_count": 8}
+
+
+class TestGearGatingCustomMaxLevel(GearGatingAssertions, ClairObscurTestBase):
+    options = {"goal": "simon", "exclude_endgame_locations": "included",
+               "max_equip_level": "custom", "custom_max_equip_level": 20}
+
+    def test_count_is_capped_by_the_max_level(self) -> None:
+        self.assertEqual(19, self.world.upgrade_count)
+        self.assertEqual(20, self.world.upgrade_levels[-1])
 
 class TestCharacterRules(ClairObscurTestBase):
     options = {"char_shuffle": True, "starting_char": "gustave", "goal": "simon",

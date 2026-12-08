@@ -150,10 +150,9 @@ def create_locations(world: "ClairObscurWorld", regions: dict[str, Region]) -> N
 
             if location_data.pictos_level > 1:
                 #Checks location_data rather than location_level here as this doesn't need to run if there's already
-                #a region access rule for pictos level.
-                converted_pictos = world.convert_pictos(location_level)
-                add_rule(location, lambda state, pl=world.player, pic=converted_pictos:
-                    state.has_group("Picto", pl, pic))
+                #a region access rule for the gear level.
+                if world.upgrades_needed(location_level) > 0:
+                    add_rule(location, world.has_gear_level(location_level))
 
             if (world.options.exclude_endgame_locations == ExcludeEndgameLocations.option_filler and
                     location_level >= exclusion_level):

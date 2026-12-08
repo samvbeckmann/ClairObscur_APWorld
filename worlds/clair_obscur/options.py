@@ -2,11 +2,16 @@ from dataclasses import dataclass
 from Options import Choice, PerGameCommonOptions, StartInventory, OptionGroup, Toggle, Range, OptionCounter, OptionSet
 from worlds.clair_obscur.const import GOAL_REGIONS
 
-CONSUMABLE_ITEMS = frozenset({
+# Gear levels come from Progressive Weapon/Pictos Upgrades: catalysts never enter the pool
+CATALYST_ITEMS = frozenset({
     "Chroma Catalyst",
     "Polished Chroma Catalyst",
     "Resplendent Chroma Catalyst",
     "Grandiose Chroma Catalyst",
+    "Perfect Chroma Catalyst",
+})
+
+CONSUMABLE_ITEMS = frozenset({
     "Colour of Lumina",
 })
 
@@ -17,10 +22,6 @@ DEFAULT_CONSUMABLE_AMOUNT = 5
 FILLER_ITEMS = CONSUMABLE_ITEMS | { "Chroma Pack" }
 
 DEFAULT_FILLER_WEIGHTS = {
-    "Chroma Catalyst": 2,
-    "Polished Chroma Catalyst": 3,
-    "Resplendent Chroma Catalyst": 4,
-    "Grandiose Chroma Catalyst": 5,
     "Colour of Lumina": 10,
     "Chroma Pack": 10,
 }
@@ -141,22 +142,22 @@ class StartingCharacter(Choice):
     option_verso = 5
     default = 0
 
-class GearScaling(Choice):
-    """How the levels of pictos and weapons you receive are determined.
-    Sphere placement: Roughly scales pictos/weapons by the logical sphere they're placed in.
-    Order received: As you receive more pictos/weapons, the levels of the next ones you receive will go up.
-    Balanced random: Pictos/weapons have random levels assigned in an even spread.
-    Full random: Exaclty what it says. There's no guarantee that you'll get high-level pictos... but you probably will."""
-    display_name = "Gear Scaling"
-    option_sphere_placement = 0
-    option_order_received = 1
-    option_balanced_random = 2
-    option_full_random = 3
-    default = 1
+class ProgressiveUpgradeCount(Range):
+    """
+    How many Progressive Weapon Upgrades and Progressive Pictos Upgrades are in the pool (this many of each).
+    Every weapon you own is at level 1 + its share of the weapon upgrades received, up to the Max Equipment Level;
+    pictos work the same with the pictos upgrades. Owned and future gear always follow the current level.
+    Areas need enough of both upgrades to reach their level. Chroma Catalysts are removed entirely.
+    The count is lowered to Max Equipment Level - 1 if it is higher, so every upgrade raises the level.
+    """
+    display_name = "Progressive Upgrade Count"
+    range_start = 1
+    range_end = 32
+    default = 32
 
 class MaxEquipLevel(Choice):
     """
-    What level pictos and weapons received though Archipelago will go up to. Weapons can still be upgraded past this.
+    What level pictos and weapons reach once every Progressive Upgrade is received.
     Highest Included Location: The highest level equipment will match the gear you would normally get from the most
     difficult location included in the pool. With endgame locations excluded, this will be 15 with Paintress as your
     goal, 16 for Curator, 28 for Clea, or 33 for Simon or Painted Love.
@@ -285,8 +286,7 @@ class FillerWeights(OptionCounter):
     """
     How often each filler shows up when the pool needs to be filled
     A key you remove keeps its default and a key set to 0 never shows up at all (if you don't want Colour of lumina...)
-    Allowed keys: Chroma Catalyst, Polished Chroma Catalyst, Resplendent Chroma Catalyst,
-    Grandiose Chroma Catalyst, Colour of Lumina, Chroma Pack
+    Allowed keys: Colour of Lumina, Chroma Pack
     """
     display_name = "Filler Weights"
     valid_keys = FILLER_ITEMS
@@ -307,8 +307,7 @@ class ConsumableRollType(Choice):
 class ConsumableMin(OptionCounter):
     """
     How much each consumable gives at minimum, default its 5.
-    Allowed keys: Chroma Catalyst, Polished Chroma Catalyst, Resplendent Chroma Catalyst,
-    Grandiose Chroma Catalyst, Colour of Lumina
+    Allowed keys: Colour of Lumina
     """
     display_name = "Minimum Consumable Amount"
     valid_keys = CONSUMABLE_ITEMS
@@ -366,7 +365,7 @@ class ClairObscurOptions(PerGameCommonOptions):
     gestral_shuffle: ShuffleLostGestrals
     cosmetic_shuffle: CosmeticShuffle
     starting_char: StartingCharacter
-    gear_scaling: GearScaling
+    progressive_upgrade_count: ProgressiveUpgradeCount
     max_equip_level: MaxEquipLevel
     custom_max_equip_level: CustomMaxEquipLevel
     area_logic: AreaLogic
@@ -419,6 +418,7 @@ OPTIONS_GROUP = [
         ]),
     OptionGroup(
         "Item & Location Options", [
+            ProgressiveUpgradeCount,
             CosmeticShuffle,
             ClairObscurStartInventory,
         ]),

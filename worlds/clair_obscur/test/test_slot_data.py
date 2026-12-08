@@ -18,37 +18,23 @@ class SlotDataAssertions(ClairObscurTestBase):
         self.assertEqual(len(self.world.item_name_groups["Weapon"]), slot_data["totals"]["weapons"])
 
 
-class TestSpherePlacement(SlotDataAssertions, ClairObscurTestBase):
-    options = {"gear_scaling": "sphere_placement"}
+class TestUpgradeLevelsDefault(SlotDataAssertions, ClairObscurTestBase):
+    options = {"goal": "simon", "exclude_endgame_locations": "included"}
 
-    def test_every_picto_appears_once_in_sphere_order(self) -> None:
-        slot_data: dict[str, Any] = self.build_slot_data()
-        picto_ids = slot_data["pictos"]
-
-        self.assertEqual(len(picto_ids), len(set(picto_ids)), "a picto id shows up twice")
-        expected = {self.world.item_name_to_id[name] for name in self.world.item_name_groups["Picto"]}
-        self.assertEqual(expected, set(picto_ids), "some pictos never made it into the sphere list")
-
-
-class TestBalancedRandom(SlotDataAssertions, ClairObscurTestBase):
-    options = {"gear_scaling": "balanced_random"}
-
-    def test_lists_are_a_shuffle_of_every_id(self) -> None:
+    def test_old_gear_lists_are_gone(self) -> None:
         slot_data = self.build_slot_data()
-        for group, key in [("Picto", "pictos"), ("Weapon", "weapons")]:
-            with self.subTest(group=group):
-                expected = {self.world.item_name_to_id[name] for name in self.world.item_name_groups[group]}
-                self.assertEqual(expected, set(slot_data[key]))
-                self.assertEqual(len(expected), len(slot_data[key]))
+        for key in ("pictos", "weapons", "gear_scaling"):
+            self.assertNotIn(key, slot_data)
+
+    def test_one_level_per_upgrade(self) -> None:
+        self.assertEqual(list(range(1, 34)), self.build_slot_data()["upgrade_levels"])
 
 
-class TestOrderReceivedSendsNoList(SlotDataAssertions, ClairObscurTestBase):
-    options = {"gear_scaling": "order_received"}
+class TestUpgradeLevelsFewUpgrades(SlotDataAssertions, ClairObscurTestBase):
+    options = {"goal": "simon", "exclude_endgame_locations": "included", "progressive_upgrade_count": 4}
 
-    def test_client_side_scaling_sends_nothing(self) -> None:
-        slot_data = self.build_slot_data()
-        self.assertNotIn("pictos", slot_data)
-        self.assertNotIn("weapons", slot_data)
+    def test_levels_spread_to_the_max(self) -> None:
+        self.assertEqual([1, 9, 17, 25, 33], self.build_slot_data()["upgrade_levels"])
 
 
 class TestMaxGearLevel(SlotDataAssertions, ClairObscurTestBase):
@@ -114,7 +100,7 @@ class TestConsumableDefaults(SlotDataAssertions, ClairObscurTestBase):
 
     def test_untouched_options_give_the_old_amount(self) -> None:
         consumables = self.build_slot_data()["consumables"]
-        self.assertEqual(5, len(consumables))
+        self.assertEqual(["Colour of Lumina"], list(consumables))
         for name, (low, high) in consumables.items():
             with self.subTest(item=name):
                 self.assertEqual([5, 5], [low, high])
@@ -130,18 +116,17 @@ class TestConsumablePartialOverride(SlotDataAssertions, ClairObscurTestBase):
     def test_only_the_named_item_moved(self) -> None:
         consumables = self.build_slot_data()["consumables"]
         self.assertEqual([10, 40], consumables["Colour of Lumina"])
-        self.assertEqual([5, 5], consumables["Chroma Catalyst"])
 
 
 class TestConsumableInvertedRange(SlotDataAssertions, ClairObscurTestBase):
     options = {
         "consumable_roll_type": "random_range",
-        "consumable_min": {"Chroma Catalyst": 20},
-        "consumable_max": {"Chroma Catalyst": 3},
+        "consumable_min": {"Colour of Lumina": 20},
+        "consumable_max": {"Colour of Lumina": 3},
     }
 
     def test_max_under_min_is_raised(self) -> None:
-        self.assertEqual([20, 20], self.build_slot_data()["consumables"]["Chroma Catalyst"])
+        self.assertEqual([20, 20], self.build_slot_data()["consumables"]["Colour of Lumina"])
 
 
 class TestConsumableFixedRoll(SlotDataAssertions, ClairObscurTestBase):

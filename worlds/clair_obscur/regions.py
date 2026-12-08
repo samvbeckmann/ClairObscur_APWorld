@@ -37,9 +37,7 @@ def connect_regions(world: "ClairObscurWorld"):
                 amount = connection.condition[cond]
                 add_rule(entrance, lambda state, con = cond, pl = player, am=amount: state.has(con, pl, am))
 
-        #Pictos amount condition
+        #Gear level condition: enough Progressive Weapon and Pictos Upgrades for the area level
         lvl = data.regions[destination.name].pictos_level
-        if lvl > 1:
-            pictos_amount = world.convert_pictos(lvl)
-            add_rule(entrance, lambda state, pl = player, pic = pictos_amount: state.has_group(
-                "Picto", pl, pic))
+        if lvl > 1 and world.upgrades_needed(lvl) > 0:
+            add_rule(entrance, world.has_gear_level(lvl))
