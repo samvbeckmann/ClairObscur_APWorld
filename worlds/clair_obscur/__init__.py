@@ -17,6 +17,8 @@ from .regions import create_regions, connect_regions
 from .rules import set_rules
 
 # How many of each item to generate. Anything not here is added only once
+COSMETIC_TYPES = ("Outfit", "Hairstyle")
+
 ITEM_AMOUNTS = {
     "Progressive Rock": 5,
     "Rock Crystal": 3,
@@ -64,6 +66,7 @@ class ClairObscurWorld(World):
     topology_present = True
 
     item_pool: list[ClairObscurItem]
+    shuffled_cosmetics: list[str]
     filler_sequence: list[str] = DEFAULT_FILLER_SEQUENCE
     consumables_amounts: dict[str, tuple[int, int]]
 
@@ -132,7 +135,7 @@ class ClairObscurWorld(World):
     def create_items(self) -> None:
         self.item_pool = []
 
-        excluded_types = ["Journal", "Character", "Trap"]
+        excluded_types = ["Journal", "Character", "Trap", *COSMETIC_TYPES]
         if not (self.options.shopsanity and self.options.fighting_merchant): excluded_types.append("Merchant Unlock")
         excluded_names = []
         if not self.options.gestral_shuffle: excluded_names.append("Lost Gestral")
@@ -156,8 +159,19 @@ class ClairObscurWorld(World):
                 else:
                     self.item_pool.append(char_item)
 
-        #Add filler to match the amount of locations
         free_locations = len(self.multiworld.get_unfilled_locations(self.player))
+
+        # Cosmetics only take filler slots: when there are not enough, a random subset is shuffled
+        self.shuffled_cosmetics = []
+        if self.options.cosmetic_shuffle:
+            cosmetics = sorted(item.name for item in data.items.values() if item.type in COSMETIC_TYPES)
+            room = max(free_locations - len(self.item_pool), 0)
+            if len(cosmetics) > room:
+                cosmetics = sorted(self.random.sample(cosmetics, room))
+            self.shuffled_cosmetics = cosmetics
+            self.item_pool += [self.create_item(name) for name in cosmetics]
+
+        #Add filler to match the amount of locations
         remaining_items_to_generate = free_locations - len(self.item_pool)
 
         if remaining_items_to_generate < 0:
@@ -186,6 +200,9 @@ class ClairObscurWorld(World):
                 # Chroma
                 "chroma_pack_type", "min_chroma_pack", "max_chroma_pack",
 
+                # Cosmetics
+                "cosmetic_shuffle",
+
                 # SHOP
                 "shopsanity", "location_per_shop", "extra_location_per_shop", "show_shop_items", "create_hint",
                 "create_hint_extra"
@@ -208,6 +225,9 @@ class ClairObscurWorld(World):
 
         if self.options.shopsanity:
             slot_data["shops"] = self.shop_slot_data()
+
+        # The client blocks the vanilla sources of these and only these
+        slot_data["shuffled_cosmetics"] = self.shuffled_cosmetics
 
         return slot_data
 

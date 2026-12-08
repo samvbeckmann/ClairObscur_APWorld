@@ -136,3 +136,44 @@ class TestEveryFillerWeightZero(ClairObscurTestBase):
         from Options import OptionError
         with self.assertRaises(OptionError):
             self.world_setup()
+
+class CosmeticAssertions(PoolAssertions):
+
+    def cosmetic_names(self) -> set[str]:
+        return self.world.item_name_groups["Outfit"] | self.world.item_name_groups["Hairstyle"]
+
+    def pooled_cosmetics(self) -> list[str]:
+        cosmetics = self.cosmetic_names()
+        return sorted(name for name in self.pool_names() if name in cosmetics)
+
+    def test_slot_data_lists_exactly_the_pooled_cosmetics(self) -> None:
+        self.assertEqual(self.pooled_cosmetics(), self.world.fill_slot_data()["shuffled_cosmetics"])
+
+    def test_cosmetics_are_never_progression(self) -> None:
+        cosmetics = self.cosmetic_names()
+        for item in self.multiworld.itempool:
+            if item.name in cosmetics:
+                self.assertFalse(item.advancement, item.name)
+
+
+class TestCosmeticsOff(CosmeticAssertions, ClairObscurTestBase):
+    options = {"cosmetic_shuffle": False}
+
+    def test_no_cosmetic_in_the_pool(self) -> None:
+        self.assertEqual([], self.pooled_cosmetics())
+
+
+class TestCosmeticsOn(CosmeticAssertions, ClairObscurTestBase):
+    options = {"cosmetic_shuffle": True}
+
+    def test_every_cosmetic_is_shuffled_once(self) -> None:
+        self.assertEqual(sorted(self.cosmetic_names()), self.pooled_cosmetics())
+
+    def test_every_party_member_has_cosmetics(self) -> None:
+        for character in ["Gustave", "Lune", "Maelle", "Monoco", "Sciel", "Verso"]:
+            with self.subTest(character=character):
+                self.assertTrue(any(name.startswith(character + " - ") for name in self.pooled_cosmetics()))
+
+    def test_cosmetics_replace_filler_not_real_items(self) -> None:
+        self.assertGreater(self.pool_names().count("Chroma Pack"), 0)
+        self.assertEqual(15, self.pool_names().count("Perfect Chroma Catalyst"))

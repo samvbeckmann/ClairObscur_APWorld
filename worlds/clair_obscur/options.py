@@ -96,6 +96,15 @@ class ShuffleLostGestrals(Toggle):
     """
     display_name = "Shuffle Lost Gestrals"
 
+class CosmeticShuffle(Toggle):
+    """
+    Shuffles the outfits and hairstyles of every party member into the item pool, in place of filler.
+    The game no longer gives them on its own (chests, quests, customization merchants).
+    Default looks, story-only looks and Deluxe Edition cosmetics are left alone.
+    If there are more cosmetics than free filler slots, a random subset is shuffled and the rest are left vanilla.
+    """
+    display_name = "Cosmetic Shuffle"
+
 class ShuffleFreeAim(Toggle):
     """
     Shuffles the ability to shoot outside of battle into the pool.
@@ -355,6 +364,7 @@ class ClairObscurOptions(PerGameCommonOptions):
     exclude_endless_tower: ExcludeEndlessTower
     exclude_superbosses: ExcludeSuperbosses
     gestral_shuffle: ShuffleLostGestrals
+    cosmetic_shuffle: CosmeticShuffle
     starting_char: StartingCharacter
     gear_scaling: GearScaling
     max_equip_level: MaxEquipLevel
@@ -409,6 +419,7 @@ OPTIONS_GROUP = [
         ]),
     OptionGroup(
         "Item & Location Options", [
+            CosmeticShuffle,
             ClairObscurStartInventory,
         ]),
 ]
