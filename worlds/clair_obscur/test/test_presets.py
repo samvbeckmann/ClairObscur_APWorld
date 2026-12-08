@@ -55,12 +55,12 @@ class TestShopsMinimalSlots(ClairObscurTestBase):
     }
 
 
-class TestSpherePlacementScaling(ClairObscurTestBase):
-    options = {"gear_scaling": "sphere_placement"}
+class TestSingleUpgrade(ClairObscurTestBase):
+    options = {"progressive_upgrade_count": 1}
 
 
-class TestBalancedRandomScaling(ClairObscurTestBase):
-    options = {"gear_scaling": "balanced_random"}
+class TestLowMaxLevelManyUpgrades(ClairObscurTestBase):
+    options = {"max_equip_level": "custom", "custom_max_equip_level": 2, "progressive_upgrade_count": 32}
 
 
 class TestAreaLogicHard(ClairObscurTestBase):

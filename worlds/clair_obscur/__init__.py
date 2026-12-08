@@ -1,8 +1,7 @@
-from math import ceil
 from typing import Any, ClassVar
 
 import settings
-from BaseClasses import Tutorial, Location
+from BaseClasses import Tutorial
 from Options import OptionError
 from worlds.AutoWorld import WebWorld, World
 from .const import BASE_OFFSET, MAX_GEAR_LEVEL, GOAL_REGIONS, GOAL_LEVEL_CAPS
@@ -10,15 +9,17 @@ from .game_data import data
 from .items import create_item_name_to_ap_id, ClairObscurItem, offset_item_value, \
     create_item_groups, reverse_offset_item_value
 from .locations import create_location_name_to_ap_id, create_location_groups, create_locations
-from .options import OPTIONS_GROUP, ClairObscurOptions, ChromaPackType, MaxEquipLevel, GearScaling, Goal, \
+from .options import OPTIONS_GROUP, ClairObscurOptions, ChromaPackType, MaxEquipLevel, Goal, \
     ExcludeEndgameLocations, CONSUMABLE_ITEMS, DEFAULT_CONSUMABLE_AMOUNT, ConsumableRollType, DEFAULT_FILLER_WEIGHTS, \
-    FILLER_ITEMS, DEFAULT_FILLER_SEQUENCE
+    FILLER_ITEMS, DEFAULT_FILLER_SEQUENCE, CATALYST_ITEMS
 from .regions import create_regions, connect_regions
 from .rules import set_rules
+from .upgrades import UPGRADE_ITEMS, WEAPON_UPGRADE, PICTOS_UPGRADE, effective_upgrade_count, upgrade_levels, \
+    upgrades_needed
 
-# How many of each item to generate. Anything not here is added only once
 COSMETIC_TYPES = ("Outfit", "Hairstyle")
 
+# How many of each item to generate. Anything not here is added only once
 ITEM_AMOUNTS = {
     "Progressive Rock": 5,
     "Rock Crystal": 3,
@@ -31,9 +32,6 @@ ITEM_AMOUNTS = {
     "Energy Tint Shard": 10,
     "Revive Tint Shard": 10,
     "Chroma Elixir Shard": 4,
-
-    # Only 15 are possible to get in a normal playthrough (Thank You Update added 5)
-    "Perfect Chroma Catalyst": 15
 }
 
 class WebClairObscur(WebWorld):
@@ -67,6 +65,8 @@ class ClairObscurWorld(World):
 
     item_pool: list[ClairObscurItem]
     shuffled_cosmetics: list[str]
+    upgrade_count: int
+    upgrade_levels: list[int]
     filler_sequence: list[str] = DEFAULT_FILLER_SEQUENCE
     consumables_amounts: dict[str, tuple[int, int]]
 
@@ -86,21 +86,19 @@ class ClairObscurWorld(World):
     settings: ClassVar[ClairObscurSettings]
     highest_location_level = MAX_GEAR_LEVEL
 
-    @staticmethod
-    def convert_pictos(pictos_level: int) -> int:
-        # Converts a pictos level into how many pictos are needed to reach it with scale by order received
-        return ceil((pictos_level - 1) * 5.8)
-
-    def sphere_ordered_locations(self) -> list[Location]:
+    def upgrades_needed(self, level: int) -> int:
         """
-        Every filled location of the multiworld in sphere order
+        How many Progressive Weapon Upgrades (and as many Pictos Upgrades) are needed to reach a gear level
         """
-        order = getattr(self.multiworld, "clair_obscur_sphere_order", None)
-        if order is None:
-            order = [location for sphere in self.multiworld.get_spheres() for location in sphere]
-            self.multiworld.sphere_ordered_locations = order
+        return upgrades_needed(self.upgrade_levels, level)
 
-        return order
+    def has_gear_level(self, level: int):
+        """
+        Access rule: enough weapon and pictos upgrades for `level`
+        """
+        needed = self.upgrades_needed(level)
+        counts = {WEAPON_UPGRADE: needed, PICTOS_UPGRADE: needed}
+        return lambda state, pl=self.player: state.has_all_counts(counts, pl)
 
     def generate_early(self) -> None:
         if self.options.max_chroma_pack < self.options.min_chroma_pack:
@@ -132,12 +130,17 @@ class ClairObscurWorld(World):
             self.highest_location_level = max(GOAL_LEVEL_CAPS.get(name, MAX_GEAR_LEVEL)
                                               for name in self.options.goal.value)
 
+        # Needed before regions: their access rules use the upgrade curve
+        max_level = self.max_gear_level()
+        self.upgrade_count = effective_upgrade_count(self.options.progressive_upgrade_count.value, max_level)
+        self.upgrade_levels = upgrade_levels(self.upgrade_count, max_level)
+
     def create_items(self) -> None:
         self.item_pool = []
 
-        excluded_types = ["Journal", "Character", "Trap", *COSMETIC_TYPES]
+        excluded_types = ["Journal", "Character", "Trap", "Gear upgrade", *COSMETIC_TYPES]
         if not (self.options.shopsanity and self.options.fighting_merchant): excluded_types.append("Merchant Unlock")
-        excluded_names = []
+        excluded_names = list(CATALYST_ITEMS)
         if not self.options.gestral_shuffle: excluded_names.append("Lost Gestral")
         if not self.options.shuffle_free_aim: excluded_names.append("Free Aim")
 
@@ -147,6 +150,9 @@ class ClairObscurWorld(World):
 
             for _ in range(ITEM_AMOUNTS.get(item_data.name, 1)):
                 self.item_pool.append(self.create_item_by_id(item_id))
+
+        for upgrade in UPGRADE_ITEMS:
+            self.item_pool += [self.create_item(upgrade) for _ in range(self.upgrade_count)]
 
         if self.options.char_shuffle:
             #Create items for characters if character shuffle is on.
@@ -194,7 +200,7 @@ class ClairObscurWorld(World):
         slot_data: dict[str, Any] = {
             "options": self.options.as_dict(
                 "goal", "goal_requirement",
-                "char_shuffle", "starting_char", "gestral_shuffle", "gear_scaling", "shuffle_free_aim",
+                "char_shuffle", "starting_char", "gestral_shuffle", "shuffle_free_aim",
                 "exclude_endgame_locations", "exclude_endless_tower", "exclude_superbosses",
 
                 # Chroma
@@ -221,7 +227,9 @@ class ClairObscurWorld(World):
         slot_data["consumables"] = self.consumable_slot_data()
         slot_data["max_gear_level"] = self.max_gear_level()
         slot_data["exclusion_level"] = self.highest_location_level
-        slot_data.update(self.gear_scaling_slot_data())
+
+        # Gear level for 0..N upgrades received, the same curve for weapons and pictos
+        slot_data["upgrade_levels"] = self.upgrade_levels
 
         if self.options.shopsanity:
             slot_data["shops"] = self.shop_slot_data()
@@ -240,36 +248,6 @@ class ClairObscurWorld(World):
             return self.options.custom_max_equip_level.value
 
         return self.highest_location_level
-
-    def gear_scaling_slot_data(self) -> dict[str, list[int]]:
-        """
-        Picto and weapon ids in the order the client should scale them
-        """
-        match self.options.gear_scaling:
-            case GearScaling.option_sphere_placement:
-                pictos: list[int] = []
-                weapons: list[int] = []
-                for location in self.sphere_ordered_locations():
-                    item = location.item
-                    if item.player != self.player:
-                        continue
-                    if item.name in self.item_name_groups["Picto"]:
-                        pictos.append(item.code)
-                    elif item.name in self.item_name_groups["Weapon"]:
-                        weapons.append(item.code)
-
-                return {"pictos": pictos, "weapons": weapons}
-
-            case GearScaling.option_balanced_random:
-                # shuffling straight from it makes the seed unreproducible, need to sort them before
-                pictos = sorted(self.item_name_to_id[name] for name in self.item_name_groups["Picto"])
-                weapons = sorted(self.item_name_to_id[name] for name in self.item_name_groups["Weapon"])
-                self.random.shuffle(pictos)
-                self.random.shuffle(weapons)
-
-                return {"pictos": pictos, "weapons": weapons}
-
-        return {}
 
     def shop_slot_data(self) -> dict[str, dict[str, list[int]]]:
         shops: dict[str, dict[str, list[int]]] = {}

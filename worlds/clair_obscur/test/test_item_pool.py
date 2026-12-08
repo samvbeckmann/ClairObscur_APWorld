@@ -22,9 +22,22 @@ class TestDefaultPool(PoolAssertions, ClairObscurTestBase):
     def test_fixed_quantities(self) -> None:
         names = self.pool_names()
         for item_name, expected in [("Progressive Rock", 5), ("Rock Crystal", 3),
-                                    ("Perfect Chroma Catalyst", 15), ("Healing Tint Shard", 10)]:
+                                    ("Healing Tint Shard", 10)]:
             with self.subTest(item=item_name):
                 self.assertEqual(expected, names.count(item_name))
+
+    def test_no_chroma_catalyst_anywhere(self) -> None:
+        from ..options import CATALYST_ITEMS
+        self.assertEqual([], [name for name in self.pool_names() if name in CATALYST_ITEMS])
+
+    def test_upgrades_are_progression_and_pictos_are_not(self) -> None:
+        pictos = self.world.item_name_groups["Picto"]
+        for item in self.multiworld.itempool:
+            if item.name in ("Progressive Weapon Upgrade", "Progressive Pictos Upgrade", "Painted Power"):
+                self.assertTrue(item.advancement, item.name)
+            elif item.name in pictos:
+                self.assertFalse(item.advancement, item.name)
+                self.assertTrue(item.useful, item.name)
 
     def test_enough_progressive_rocks_for_the_hardest_condition(self) -> None:
         deepest = max([cond.get("Progressive Rock", 0) for cond in
@@ -62,7 +75,7 @@ class TestTrapsEverywhere(PoolAssertions, ClairObscurTestBase):
     def test_every_filler_slot_became_a_trap(self) -> None:
         names = self.pool_names()
         self.assertIn("Feet Trap", names)
-        for filler_name in ["Chroma Pack", "Colour of Lumina", "Grandiose Chroma Catalyst"]:
+        for filler_name in ["Chroma Pack", "Colour of Lumina"]:
             with self.subTest(item=filler_name):
                 self.assertEqual(1, names.count(filler_name), "base copy only, no filler slot")
 
@@ -103,8 +116,9 @@ class TestFillerWeightsDefault(PoolAssertions, ClairObscurTestBase):
         names = self.pool_names()
 
         lumina = names.count("Colour of Lumina")
-        catalyst = names.count("Chroma Catalyst")
-        self.assertGreater(lumina, catalyst * 3)
+        packs = names.count("Chroma Pack")
+        self.assertGreater(lumina, 1)
+        self.assertGreater(packs, 1, "both default fillers rotate")
 
 
 class TestFillerWeightZeroed(PoolAssertions, ClairObscurTestBase):
@@ -117,19 +131,17 @@ class TestFillerWeightZeroed(PoolAssertions, ClairObscurTestBase):
 
 
 class TestFillerWeightPartialOverride(PoolAssertions, ClairObscurTestBase):
-    options = {"filler_weights": {"Chroma Catalyst": 50}}
+    options = {"filler_weights": {"Chroma Pack": 50}}
 
     def test_the_other_weights_keep_their_default(self) -> None:
         names = self.pool_names()
-        self.assertGreater(names.count("Chroma Catalyst"), names.count("Colour of Lumina"))
-        self.assertGreater(names.count("Colour of Lumina"), names.count("Polished Chroma Catalyst"))
+        self.assertGreater(names.count("Chroma Pack"), names.count("Colour of Lumina"))
+        self.assertGreater(names.count("Colour of Lumina"), 1)
 
 
 class TestEveryFillerWeightZero(ClairObscurTestBase):
     options = {"filler_weights": {name: 0 for name in
-                                  ["Chroma Catalyst", "Polished Chroma Catalyst",
-                                   "Resplendent Chroma Catalyst", "Grandiose Chroma Catalyst",
-                                   "Colour of Lumina", "Chroma Pack"]}}
+                                  ["Colour of Lumina", "Chroma Pack"]}}
     auto_construct = False
 
     def test_it_refuses_to_generate(self) -> None:
@@ -176,4 +188,5 @@ class TestCosmeticsOn(CosmeticAssertions, ClairObscurTestBase):
 
     def test_cosmetics_replace_filler_not_real_items(self) -> None:
         self.assertGreater(self.pool_names().count("Chroma Pack"), 0)
-        self.assertEqual(15, self.pool_names().count("Perfect Chroma Catalyst"))
+        for upgrade in ("Progressive Weapon Upgrade", "Progressive Pictos Upgrade"):
+            self.assertEqual(self.world.upgrade_count, self.pool_names().count(upgrade))
