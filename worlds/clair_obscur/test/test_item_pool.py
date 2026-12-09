@@ -79,6 +79,41 @@ class TestTrapsEverywhere(PoolAssertions, ClairObscurTestBase):
             with self.subTest(item=filler_name):
                 self.assertEqual(1, names.count(filler_name), "base copy only, no filler slot")
 
+    def test_every_trap_shows_up_with_default_weights(self) -> None:
+        names = self.pool_names()
+        for trap in ["Feet Trap", "Gold Tax Trap", "Exhaustion Trap", "Ambush Trap"]:
+            with self.subTest(trap=trap):
+                self.assertIn(trap, names)
+
+    def test_traps_are_classified_as_traps(self) -> None:
+        traps = self.world.item_name_groups["Trap"]
+        self.assertEqual({"Feet Trap", "Gold Tax Trap", "Exhaustion Trap", "Ambush Trap"}, set(traps))
+        for item in self.multiworld.itempool:
+            if item.name in traps:
+                self.assertTrue(item.trap, item.name)
+
+
+class TestTrapWeightsPickOnlyWeightedTraps(PoolAssertions, ClairObscurTestBase):
+    options = {"trap_chance": 100,
+               "trap_weights": {"Feet Trap": 0, "Gold Tax Trap": 0, "Exhaustion Trap": 5}}
+
+    def test_only_the_weighted_traps_show_up(self) -> None:
+        traps = set(self.world.item_name_groups["Trap"])
+        in_pool = {name for name in self.pool_names() if name in traps}
+        # Ambush Trap keeps its default weight since it isn't set
+        self.assertEqual({"Exhaustion Trap", "Ambush Trap"}, in_pool)
+
+
+class TestAllTrapWeightsZeroMeansNoTraps(PoolAssertions, ClairObscurTestBase):
+    options = {"trap_chance": 100,
+               "trap_weights": {"Feet Trap": 0, "Gold Tax Trap": 0, "Exhaustion Trap": 0, "Ambush Trap": 0}}
+
+    def test_no_traps_and_filler_instead(self) -> None:
+        traps = self.world.item_name_groups["Trap"]
+        names = self.pool_names()
+        self.assertEqual([], [name for name in names if name in traps])
+        self.assertGreater(names.count("Chroma Pack"), 1)
+
 
 class TestShopsWithoutFightingMerchant(PoolAssertions, ClairObscurTestBase):
     options = {"shopsanity": True, "fighting_merchant": False}

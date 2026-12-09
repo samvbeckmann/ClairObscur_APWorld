@@ -26,6 +26,15 @@ DEFAULT_FILLER_WEIGHTS = {
     "Chroma Pack": 10,
 }
 
+# Every trap, and how often each one is picked when a filler becomes a trap
+DEFAULT_TRAP_WEIGHTS = {
+    "Feet Trap": 10,
+    "Gold Tax Trap": 10,
+    "Exhaustion Trap": 10,
+    "Ambush Trap": 10,
+}
+TRAP_ITEMS = frozenset(DEFAULT_TRAP_WEIGHTS)
+
 DEFAULT_FILLER_SEQUENCE = [name for name in sorted(DEFAULT_FILLER_WEIGHTS)
                            for _ in range(DEFAULT_FILLER_WEIGHTS[name])]
 
@@ -204,9 +213,11 @@ class CustomMaxEquipLevel(Range):
 
 class TrapChance(Range):
     """
-    The chance for any filler item to be replaced with a trap.
-    Currently, the only implemented trap is the Feet Trap.
+    The chance for any filler item to be replaced with a trap. Trap Weights picks which trap.
     Feet Trap: plays the "My, what lovely feet" voice line and shows you some feet pics. Are you sure about this....?
+    Gold Tax Trap: takes 20% of your Chroma.
+    Exhaustion Trap: the party's AP drops to 0 in the next battle (or the current one).
+    Ambush Trap: the party's HP is halved in the next battle (or the current one).
     """
     display_name = "Trap Chance"
     range_start = 0
@@ -348,6 +359,18 @@ class FillerWeights(OptionCounter):
     max = 100
     default = dict(DEFAULT_FILLER_WEIGHTS)
 
+class TrapWeights(OptionCounter):
+    """
+    How often each trap shows up when a filler becomes a trap (see Trap Chance)
+    A key you remove keeps its default and a key set to 0 never shows up at all
+    Allowed keys: Feet Trap, Gold Tax Trap, Exhaustion Trap, Ambush Trap
+    """
+    display_name = "Trap Weights"
+    valid_keys = TRAP_ITEMS
+    min = 0
+    max = 100
+    default = dict(DEFAULT_TRAP_WEIGHTS)
+
 class ConsumableRollType(Choice):
     """
     Random fixed range: one amount is rolled per consumable when the world is generated
@@ -436,6 +459,7 @@ class ClairObscurOptions(PerGameCommonOptions):
     custom_max_equip_level: CustomMaxEquipLevel
     area_logic: AreaLogic
     trap_chance: TrapChance
+    trap_weights: TrapWeights
     filler_weights: FillerWeights
 
     # Chroma pack
@@ -485,6 +509,8 @@ OPTIONS_GROUP = [
     OptionGroup(
         "Fillers & Consumables", [
             FillerWeights,
+            TrapChance,
+            TrapWeights,
             ConsumableRollType,
             ConsumableMin,
             ConsumableMax,
