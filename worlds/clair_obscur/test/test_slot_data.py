@@ -209,3 +209,14 @@ class TestExclusionSlotData(SlotDataAssertions, ClairObscurTestBase):
         self.assertEqual(2, options["exclude_endgame_locations"])
         self.assertEqual(0, options["exclude_endless_tower"])
         self.assertEqual(1, options["exclude_superbosses"])
+
+class TestSharedLuminaSlotData(SlotDataAssertions, ClairObscurTestBase):
+    options = {"shared_lumina": "true"}
+
+    def test_shared_lumina_is_forwarded(self) -> None:
+        self.assertEqual(1, self.build_slot_data()["options"]["shared_lumina"])
+
+
+class TestSharedLuminaDefaultOff(SlotDataAssertions, ClairObscurTestBase):
+    def test_shared_lumina_is_off_by_default(self) -> None:
+        self.assertEqual(0, self.build_slot_data()["options"]["shared_lumina"])
