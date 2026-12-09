@@ -179,7 +179,8 @@ class TestCosmeticsOn(CosmeticAssertions, ClairObscurTestBase):
     options = {"cosmetic_shuffle": True}
 
     def test_every_cosmetic_is_shuffled_once(self) -> None:
-        self.assertEqual(sorted(self.cosmetic_names()), self.pooled_cosmetics())
+        from .. import DELUXE_COSMETICS
+        self.assertEqual(sorted(self.cosmetic_names() - DELUXE_COSMETICS), self.pooled_cosmetics())
 
     def test_every_party_member_has_cosmetics(self) -> None:
         for character in ["Gustave", "Lune", "Maelle", "Monoco", "Sciel", "Verso"]:
@@ -190,3 +191,90 @@ class TestCosmeticsOn(CosmeticAssertions, ClairObscurTestBase):
         self.assertGreater(self.pool_names().count("Chroma Pack"), 0)
         for upgrade in ("Progressive Weapon Upgrade", "Progressive Pictos Upgrade"):
             self.assertEqual(self.world.upgrade_count, self.pool_names().count(upgrade))
+
+
+class TestDefaultAndStoryLooksAreShuffled(CosmeticAssertions, ClairObscurTestBase):
+    options = {"cosmetic_shuffle": True}
+
+    def test_default_and_story_looks_are_in_the_pool(self) -> None:
+        for name in ("Gustave - Expedition Outfit", "Gustave - Default Hairstyle", "Verso - No Armband Outfit",
+                     "Maelle - Real Maelle Outfit", "Maelle - Ponytail White Hairstyle"):
+            with self.subTest(item=name):
+                self.assertIn(name, self.pooled_cosmetics())
+
+    def test_no_starting_looks_without_the_option(self) -> None:
+        self.assertEqual({}, self.world.fill_slot_data()["starting_looks"])
+
+
+class StartingLooksAssertions(CosmeticAssertions):
+
+    def starting_looks(self) -> dict:
+        return self.world.fill_slot_data()["starting_looks"]
+
+    def test_every_party_member_gets_an_own_outfit_and_hairstyle(self) -> None:
+        looks = self.starting_looks()
+        self.assertEqual({"Gustave", "Lune", "Maelle", "Monoco", "Sciel", "Verso"}, set(looks))
+        for character, look in looks.items():
+            with self.subTest(character=character):
+                self.assertIn(look["outfit"], self.world.item_name_groups["Outfit"])
+                self.assertIn(look["hairstyle"], self.world.item_name_groups["Hairstyle"])
+                self.assertTrue(look["outfit"].startswith(character + " - "))
+                self.assertTrue(look["hairstyle"].startswith(character + " - "))
+
+
+class TestStartingLooksWithCosmeticShuffle(StartingLooksAssertions, ClairObscurTestBase):
+    options = {"cosmetic_shuffle": True, "randomize_starting_looks": True}
+
+    def starting_pieces(self) -> list[str]:
+        return sorted(name for look in self.starting_looks().values() for name in look.values())
+
+    def test_slot_data_lists_exactly_the_pooled_cosmetics(self) -> None:
+        # The starting pieces are shuffled too, but given at the start instead of placed
+        self.assertEqual(sorted(self.pooled_cosmetics() + self.starting_pieces()),
+                         self.world.fill_slot_data()["shuffled_cosmetics"])
+
+    def test_starting_pieces_are_precollected_not_pooled(self) -> None:
+        precollected = [item.name for item in self.multiworld.precollected_items[self.player]]
+        for name in self.starting_pieces():
+            with self.subTest(item=name):
+                self.assertIn(name, precollected)
+                self.assertNotIn(name, self.pooled_cosmetics())
+
+    def test_every_other_cosmetic_is_pooled(self) -> None:
+        from .. import DELUXE_COSMETICS
+        self.assertEqual(sorted(self.cosmetic_names() - DELUXE_COSMETICS - set(self.starting_pieces())),
+                         self.pooled_cosmetics())
+
+    def test_deluxe_cosmetics_are_never_starting_looks(self) -> None:
+        from .. import DELUXE_COSMETICS
+        self.assertEqual([], [name for name in self.starting_pieces() if name in DELUXE_COSMETICS])
+
+
+class TestStartingLooksWithoutCosmeticShuffle(StartingLooksAssertions, ClairObscurTestBase):
+    options = {"cosmetic_shuffle": False, "randomize_starting_looks": True}
+
+    def test_nothing_is_precollected_or_pooled(self) -> None:
+        cosmetics = self.cosmetic_names()
+        self.assertEqual([], self.pooled_cosmetics())
+        self.assertEqual([], [item.name for item in self.multiworld.precollected_items[self.player]
+                              if item.name in cosmetics])
+        self.assertEqual([], self.world.fill_slot_data()["shuffled_cosmetics"])
+
+
+class TestDeluxeCosmetics(CosmeticAssertions, ClairObscurTestBase):
+    options = {"cosmetic_shuffle": True, "deluxe_edition_cosmetics": True}
+
+    def test_every_cosmetic_including_deluxe_is_shuffled(self) -> None:
+        self.assertEqual(sorted(self.cosmetic_names()), self.pooled_cosmetics())
+
+    def test_there_are_24_deluxe_cosmetics_and_all_are_items(self) -> None:
+        from .. import DELUXE_COSMETICS
+        self.assertEqual(24, len(DELUXE_COSMETICS))
+        self.assertLessEqual(DELUXE_COSMETICS, self.cosmetic_names())
+
+
+class TestDeluxeCosmeticsNeedCosmeticShuffle(CosmeticAssertions, ClairObscurTestBase):
+    options = {"cosmetic_shuffle": False, "deluxe_edition_cosmetics": True}
+
+    def test_no_cosmetic_in_the_pool(self) -> None:
+        self.assertEqual([], self.pooled_cosmetics())

@@ -110,10 +110,27 @@ class CosmeticShuffle(Toggle):
     """
     Shuffles the outfits and hairstyles of every party member into the item pool, in place of filler.
     The game no longer gives them on its own (chests, quests, customization merchants).
-    Default looks, story-only looks and Deluxe Edition cosmetics are left alone.
+    This includes the default and story looks (Expedition outfits, white hair, Real Maelle...): your party still
+    wears them when the story puts them on, but you can only pick them in the menu once you have found them.
+    Deluxe Edition cosmetics are only shuffled with Deluxe Edition Cosmetics on; NPC looks are left alone.
     If there are more cosmetics than free filler slots, a random subset is shuffled and the rest are left vanilla.
     """
     display_name = "Cosmetic Shuffle"
+
+class DeluxeEditionCosmetics(Toggle):
+    """
+    With Cosmetic Shuffle on, also shuffles the 24 Deluxe Edition outfits and hairstyles (Flowers, Flower Suit,
+    Gommage, Clair and Obscur). Turn it on if you own the Deluxe Edition: if the game turns out not to have it,
+    each of them is received as a Chroma Pack instead.
+    """
+    display_name = "Deluxe Edition Cosmetics"
+
+class RandomizeStartingLooks(Toggle):
+    """
+    Each party member starts wearing a random outfit and hairstyle of their own (Deluxe Edition looks excluded).
+    With Cosmetic Shuffle on, those starting pieces are given to you at the start instead of being in the pool.
+    """
+    display_name = "Randomize Starting Looks"
 
 class ShuffleFreeAim(Toggle):
     """
@@ -402,6 +419,8 @@ class ClairObscurOptions(PerGameCommonOptions):
     exclude_superbosses: ExcludeSuperbosses
     gestral_shuffle: ShuffleLostGestrals
     cosmetic_shuffle: CosmeticShuffle
+    deluxe_edition_cosmetics: DeluxeEditionCosmetics
+    randomize_starting_looks: RandomizeStartingLooks
     starting_char: StartingCharacter
     progressive_upgrade_count: ProgressiveUpgradeCount
     max_equip_level: MaxEquipLevel
@@ -464,6 +483,8 @@ OPTIONS_GROUP = [
         "Item & Location Options", [
             ProgressiveUpgradeCount,
             CosmeticShuffle,
+            DeluxeEditionCosmetics,
+            RandomizeStartingLooks,
             ClairObscurStartInventory,
         ]),
 ]
