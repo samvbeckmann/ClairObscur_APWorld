@@ -202,6 +202,7 @@ class ClairObscurWorld(World):
                 "goal", "goal_requirement",
                 "char_shuffle", "starting_char", "gestral_shuffle", "shuffle_free_aim",
                 "exclude_endgame_locations", "exclude_endless_tower", "exclude_superbosses",
+                "endless_tower_warp",
 
                 # Chroma
                 "chroma_pack_type", "min_chroma_pack", "max_chroma_pack",

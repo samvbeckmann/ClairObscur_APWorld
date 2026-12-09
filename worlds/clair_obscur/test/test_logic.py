@@ -244,3 +244,43 @@ class TestBoatGraveyardChest(ClairObscurTestBase):
         state = self.state_with_rocks(2)
         state.collect(self.get_item_by_name("Area - Forgotten Battlefield"))
         self.assertTrue(state.can_reach_location(self.location, self.player))
+
+
+class TestEndlessTowerWarp(ClairObscurTestBase):
+    """The warp reaches the tower without flying or its ticket, but only at the tower's gear level."""
+    options = {"endless_tower_warp": True, "exclude_endless_tower": "included",
+               "exclude_superbosses": "included", "goal": "simon",
+               "exclude_endgame_locations": "included"}
+    stage_1 = "Endless Tower: Stage 1-1"
+    superboss = "Endless Tower: Duollistes"
+
+    def state_without_flight(self) -> CollectionState:
+        state = self.empty_state()
+        for item in self.multiworld.get_items():
+            if item.name not in UPGRADE_ITEMS and item.name not in ("Painted Power", "Area - Endless Tower"):
+                state.collect(item)
+        return state
+
+    def test_stage_one_needs_the_tower_gear_level(self) -> None:
+        state = self.state_without_flight()
+        needed = self.world.upgrades_needed(data.regions["Endless Tower"].pictos_level)
+        self.collect_upgrades(needed - 1, needed - 1, state)
+        self.assertFalse(state.can_reach_location(self.stage_1, self.player))
+        self.collect_upgrades(1, 1, state)
+        self.assertTrue(state.can_reach_location(self.stage_1, self.player))
+
+    def test_superbosses_keep_their_requirements(self) -> None:
+        state = self.state_without_flight()
+        self.collect_upgrades(len(self.world.upgrade_levels) - 1, len(self.world.upgrade_levels) - 1, state)
+        self.assertFalse(state.can_reach_location(self.superboss, self.player))
+
+
+class TestEndlessTowerWarpOff(ClairObscurTestBase):
+    options = {"exclude_endless_tower": "included", "goal": "simon", "exclude_endgame_locations": "included"}
+
+    def test_tower_needs_flight_without_the_warp(self) -> None:
+        state = self.empty_state()
+        for item in self.multiworld.get_items():
+            if item.name != "Painted Power":
+                state.collect(item)
+        self.assertFalse(state.can_reach_location("Endless Tower: Stage 1-1", self.player))
