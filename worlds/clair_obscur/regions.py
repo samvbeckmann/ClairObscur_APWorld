@@ -41,3 +41,12 @@ def connect_regions(world: "ClairObscurWorld"):
         lvl = data.regions[destination.name].pictos_level
         if lvl > 1 and world.upgrades_needed(lvl) > 0:
             add_rule(entrance, world.has_gear_level(lvl))
+
+    #Endless Tower warp: the pause menu button reaches the tower from anywhere, still gated by gear level
+    if world.options.endless_tower_warp:
+        menu = world.multiworld.get_region("Menu", player)
+        tower = world.multiworld.get_region("Endless Tower", player)
+        warp = menu.connect(tower, "Endless Tower Warp")
+        lvl = data.regions[tower.name].pictos_level
+        if lvl > 1 and world.upgrades_needed(lvl) > 0:
+            add_rule(warp, world.has_gear_level(lvl))
