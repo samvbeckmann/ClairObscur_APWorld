@@ -10,7 +10,7 @@ from .items import create_item_name_to_ap_id, ClairObscurItem, offset_item_value
     create_item_groups, reverse_offset_item_value
 from .locations import create_location_name_to_ap_id, create_location_groups, create_locations
 from .options import OPTIONS_GROUP, ClairObscurOptions, ChromaPackType, MaxEquipLevel, Goal, \
-    ExcludeEndgameLocations, CONSUMABLE_ITEMS, DEFAULT_CONSUMABLE_AMOUNT, ConsumableRollType, DEFAULT_FILLER_WEIGHTS, \
+    ExcludeEndgameLocations, CONSUMABLE_ITEMS, DEFAULT_CONSUMABLE_AMOUNT, ConsumableRollType, DEFAULT_FILLER_WEIGHTS, DEFAULT_TRAP_WEIGHTS, \
     FILLER_ITEMS, DEFAULT_FILLER_SEQUENCE, CATALYST_ITEMS
 from .regions import create_regions, connect_regions
 from .rules import set_rules
@@ -206,11 +206,14 @@ class ClairObscurWorld(World):
                             f"{free_locations} locations are open. Include more locations or pick a further goal"
             )
 
-        trap_chance = self.options.trap_chance
+        trap_weights = dict(DEFAULT_TRAP_WEIGHTS)
+        trap_weights.update(self.options.trap_weights.value)
+        trap_names = sorted(name for name, weight in trap_weights.items() if weight > 0)
+        # Every trap weight at 0 means no traps, whatever the chance says
+        trap_chance = self.options.trap_chance.value if trap_names else 0
         for i in range(0, remaining_items_to_generate):
             if self.random.randint(1, 100) <= trap_chance:
-                #Reference trap weights when more trap types are implemented
-                item_name = "Feet Trap"
+                item_name = self.random.choices(trap_names, [trap_weights[name] for name in trap_names])[0]
             else:
                 item_name = self.filler_sequence[i % len(self.filler_sequence)]
             self.item_pool.append(self.create_item(item_name))
