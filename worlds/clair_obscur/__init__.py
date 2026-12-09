@@ -18,6 +18,14 @@ from .upgrades import UPGRADE_ITEMS, WEAPON_UPGRADE, PICTOS_UPGRADE, effective_u
     upgrades_needed
 
 COSMETIC_TYPES = ("Outfit", "Hairstyle")
+PARTY_MEMBERS = ("Gustave", "Lune", "Maelle", "Monoco", "Sciel", "Verso")
+# Paid content: only shuffled with deluxe_edition_cosmetics, never a starting look
+DELUXE_COSMETICS = frozenset(
+    [f"{character} - {look}" for character in PARTY_MEMBERS
+     for look in ("Flowers Hairstyle", "Flower Suit Outfit", "Gommage Outfit")]
+    + [f"{character} - {look}" for character in ("Gustave", "Maelle", "Verso")
+       for look in ("Clair Outfit", "Obscur Outfit")]
+)
 
 # How many of each item to generate. Anything not here is added only once
 ITEM_AMOUNTS = {
@@ -65,6 +73,7 @@ class ClairObscurWorld(World):
 
     item_pool: list[ClairObscurItem]
     shuffled_cosmetics: list[str]
+    starting_looks: dict[str, dict[str, str]]
     upgrade_count: int
     upgrade_levels: list[int]
     filler_sequence: list[str] = DEFAULT_FILLER_SEQUENCE
@@ -170,14 +179,23 @@ class ClairObscurWorld(World):
 
         free_locations = len(self.multiworld.get_unfilled_locations(self.player))
 
+        self.starting_looks = self.roll_starting_looks() if self.options.randomize_starting_looks else {}
+
         # Cosmetics only take filler slots: when there are not enough, a random subset is shuffled
         self.shuffled_cosmetics = []
         if self.options.cosmetic_shuffle:
-            cosmetics = sorted(item.name for item in data.items.values() if item.type in COSMETIC_TYPES)
+            # The starting looks are owned from the start, so they never take a slot
+            starting = sorted(name for look in self.starting_looks.values() for name in look.values())
+            for name in starting:
+                self.push_precollected(self.create_item(name))
+
+            excluded = set(starting) if self.options.deluxe_edition_cosmetics else set(starting) | DELUXE_COSMETICS
+            cosmetics = sorted(item.name for item in data.items.values()
+                               if item.type in COSMETIC_TYPES and item.name not in excluded)
             room = max(free_locations - len(self.item_pool), 0)
             if len(cosmetics) > room:
                 cosmetics = sorted(self.random.sample(cosmetics, room))
-            self.shuffled_cosmetics = cosmetics
+            self.shuffled_cosmetics = sorted(starting + cosmetics)
             self.item_pool += [self.create_item(name) for name in cosmetics]
 
         #Add filler to match the amount of locations
@@ -211,7 +229,7 @@ class ClairObscurWorld(World):
                 "chroma_pack_type", "min_chroma_pack", "max_chroma_pack",
 
                 # Cosmetics
-                "cosmetic_shuffle",
+                "cosmetic_shuffle", "deluxe_edition_cosmetics", "randomize_starting_looks",
 
                 # SHOP
                 "shopsanity", "location_per_shop", "extra_location_per_shop", "randomize_shop_sizes",
@@ -241,6 +259,8 @@ class ClairObscurWorld(World):
 
         # The client blocks the vanilla sources of these and only these
         slot_data["shuffled_cosmetics"] = self.shuffled_cosmetics
+        # The client puts these on each party member once, when the save starts
+        slot_data["starting_looks"] = self.starting_looks
 
         return slot_data
 
@@ -253,6 +273,20 @@ class ClairObscurWorld(World):
             return self.options.custom_max_equip_level.value
 
         return self.highest_location_level
+
+    def roll_starting_looks(self) -> dict[str, dict[str, str]]:
+        """
+        Pick a random outfit and hairstyle for every party member, by AP item name
+        """
+        looks = {}
+        for character in PARTY_MEMBERS:
+            look = {}
+            for item_type, key in (("Outfit", "outfit"), ("Hairstyle", "hairstyle")):
+                choices = sorted(name for name in self.item_name_groups[item_type]
+                                 if name.startswith(character + " - ") and name not in DELUXE_COSMETICS)
+                look[key] = self.random.choice(choices)
+            looks[character] = look
+        return looks
 
     def roll_shop_sizes(self) -> dict[str, tuple[int, int]]:
         """
