@@ -69,6 +69,7 @@ class ClairObscurWorld(World):
     upgrade_levels: list[int]
     filler_sequence: list[str] = DEFAULT_FILLER_SEQUENCE
     consumables_amounts: dict[str, tuple[int, int]]
+    shop_sizes: dict[str, tuple[int, int]]
 
     options_dataclass = ClairObscurOptions
     options: ClairObscurOptions
@@ -106,6 +107,8 @@ class ClairObscurWorld(World):
 
         if self.options.max_price_shop < self.options.min_price_shop:
             self.options.max_price_shop.value = self.options.min_price_shop.value
+
+        self.shop_sizes = self.roll_shop_sizes()
 
         self.consumables_amounts: dict[str, tuple[int, int]] = {}
         for name in sorted(CONSUMABLE_ITEMS):
@@ -211,7 +214,8 @@ class ClairObscurWorld(World):
                 "cosmetic_shuffle",
 
                 # SHOP
-                "shopsanity", "location_per_shop", "extra_location_per_shop", "show_shop_items", "create_hint",
+                "shopsanity", "location_per_shop", "extra_location_per_shop", "randomize_shop_sizes",
+                "show_shop_items", "create_hint",
                 "create_hint_extra"
             ),
 
@@ -250,15 +254,42 @@ class ClairObscurWorld(World):
 
         return self.highest_location_level
 
+    def roll_shop_sizes(self) -> dict[str, tuple[int, int]]:
+        """
+        How many normal and extra locations each shop has, keyed by shop name.
+        Without Randomize Shop Sizes every shop gets the Location Per Shop options as they are.
+        """
+        high = self.options.location_per_shop.value
+        extra_high = self.options.extra_location_per_shop.value
+        low, extra_low = high, extra_high
+        if self.options.randomize_shop_sizes:
+            low = min(self.options.min_location_per_shop.value, high)
+            extra_low = min(self.options.min_extra_location_per_shop.value, extra_high)
+
+        sizes: dict[str, tuple[int, int]] = {}
+        for shop_name in sorted(data.shops):
+            shop = data.shops[shop_name]
+            # Only roll when there is a range, so a seed without the option keeps the same random sequence
+            slots = self.random.randint(low, high) if low < high else high
+            extra_slots = 0
+            if shop.has_fight:
+                extra_slots = self.random.randint(extra_low, extra_high) if extra_low < extra_high else extra_high
+            sizes[shop_name] = (slots, extra_slots)
+
+        return sizes
+
     def shop_slot_data(self) -> dict[str, dict[str, list[int]]]:
+        """
+        One price per location of each shop: the length of each list is also the shop's size for the client
+        """
         shops: dict[str, dict[str, list[int]]] = {}
         low = self.options.min_price_shop.value
         high = self.options.max_price_shop.value
 
-        for shop_name, shop in data.shops.items():
-            extra_slots = self.options.extra_location_per_shop.value if shop.has_fight else 0
+        for shop_name in data.shops:
+            slots, extra_slots = self.shop_sizes[shop_name]
             shops[shop_name] = {
-                "prices": [self.random.randint(low, high) for _ in range(self.options.location_per_shop.value)],
+                "prices": [self.random.randint(low, high) for _ in range(slots)],
                 "extra_prices": [self.random.randint(low, high) for _ in range(extra_slots)],
             }
 

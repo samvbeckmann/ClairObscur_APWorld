@@ -62,19 +62,21 @@ def create_shop_locations(world: "ClairObscurWorld", region: Region, shop: Clair
     """
     Create every location of one shop: the fight, the normal slots then the extra ones
     """
+    slots, extra_slots = world.shop_sizes[shop.name]
+
     if shop.has_fight:
         fight = create_shop_location(world, region, shop, "Fight")
         if not world.options.fighting_merchant:
             # Vanilla behaviour, beating him just unlocks his extra stock (through AP)
             fight.place_locked_item(world.create_item(shop.unlock_item))
 
-    for i in range(1, world.options.location_per_shop.value + 1):
+    for i in range(1, slots + 1):
         create_shop_location(world, region, shop, f"Item {i}")
 
     if not shop.has_fight:
         return
 
-    for i in range(1, world.options.extra_location_per_shop.value + 1):
+    for i in range(1, extra_slots + 1):
         extra = create_shop_location(world, region, shop, f"Extra Item {i}")
         add_rule(extra, lambda state, itm=shop.unlock_item, pl=world.player: state.has(itm, pl))
 
