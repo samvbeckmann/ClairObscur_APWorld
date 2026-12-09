@@ -1,4 +1,5 @@
 import unittest
+from BaseClasses import CollectionState
 
 from . import ClairObscurTestBase, MixinBase
 from ..upgrades import UPGRADE_ITEMS, effective_upgrade_count, upgrade_levels, upgrades_needed
@@ -218,3 +219,28 @@ class TestGoalEmptyRollsOne(ClairObscurTestBase):
 
     def test_a_goal_was_picked(self) -> None:
         self.assertEqual(1, len(self.world.options.goal.value))
+
+class TestBoatGraveyardChest(ClairObscurTestBase):
+    """The chest sits on the Second Continent coast: swimming alone is not enough."""
+    options = {"goal": "simon", "exclude_endgame_locations": "included"}
+    location = "World Map: Second Continent - Outside Boat Graveyard"
+
+    def state_with_rocks(self, rocks: int) -> CollectionState:
+        state = self.empty_state()
+        self.collect_all_but(["Progressive Rock", "Area - Forgotten Battlefield"], state)
+        for item in self.get_items_by_name("Progressive Rock")[:rocks]:
+            state.collect(item)
+        return state
+
+    def test_swimming_alone_does_not_reach_it(self) -> None:
+        state = self.state_with_rocks(2)
+        self.assertTrue(state.can_reach_region("WM: South Sea", self.player))
+        self.assertFalse(state.can_reach_location(self.location, self.player))
+
+    def test_coral_reaches_it(self) -> None:
+        self.assertTrue(self.state_with_rocks(3).can_reach_location(self.location, self.player))
+
+    def test_forgotten_battlefield_reaches_it(self) -> None:
+        state = self.state_with_rocks(2)
+        state.collect(self.get_item_by_name("Area - Forgotten Battlefield"))
+        self.assertTrue(state.can_reach_location(self.location, self.player))
