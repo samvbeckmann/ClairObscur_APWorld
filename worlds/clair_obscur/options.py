@@ -261,6 +261,34 @@ class ExtraLocationPerShop(Range):
     range_end = 8
     default = 4
 
+class RandomizeShopSizes(Toggle):
+    """
+    If enabled, each shop rolls its own number of locations. Location Per Shop and Extra Location Per Shop become
+    the maximum, and Minimum Location Per Shop and Minimum Extra Location Per Shop the minimum.
+    """
+    display_name = "Randomize Shop Sizes"
+    default = 0
+
+class MinLocationPerShop(Range):
+    """
+    Fewest locations a shop can roll when Randomize Shop Sizes is enabled.
+    If it's above Location Per Shop, every shop gets Location Per Shop.
+    """
+    display_name = "Minimum Location Per Shop"
+    range_start = 0
+    range_end = 8
+    default = 1
+
+class MinExtraLocationPerShop(Range):
+    """
+    Fewest extra locations a shop can roll when Randomize Shop Sizes is enabled.
+    If it's above Extra Location Per Shop, every shop gets Extra Location Per Shop.
+    """
+    display_name = "Minimum Extra Location Per Shop"
+    range_start = 0
+    range_end = 8
+    default = 1
+
 class MinPriceShop(Range):
     """
     How much the price of location shop is at minimum
@@ -392,6 +420,9 @@ class ClairObscurOptions(PerGameCommonOptions):
     location_per_shop: LocationPerShop
     fighting_merchant: FightingMerchant
     extra_location_per_shop: ExtraLocationPerShop
+    randomize_shop_sizes: RandomizeShopSizes
+    min_location_per_shop: MinLocationPerShop
+    min_extra_location_per_shop: MinExtraLocationPerShop
     min_price_shop: MinPriceShop
     max_price_shop: MaxPriceShop
     show_shop_items: ShowShopItems
@@ -413,6 +444,9 @@ OPTIONS_GROUP = [
             LocationPerShop,
             FightingMerchant,
             ExtraLocationPerShop,
+            RandomizeShopSizes,
+            MinLocationPerShop,
+            MinExtraLocationPerShop,
             MinPriceShop,
             MaxPriceShop,
             ShowShopItems,

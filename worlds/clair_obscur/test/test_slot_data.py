@@ -80,6 +80,55 @@ class TestInvertedPriceRange(SlotDataAssertions, ClairObscurTestBase):
                 self.assertEqual([5000] * 2, entry["prices"])
 
 
+class TestRandomShopSizes(SlotDataAssertions, ClairObscurTestBase):
+    options = {"shopsanity": True, "randomize_shop_sizes": True,
+               "min_location_per_shop": 2, "location_per_shop": 6,
+               "min_extra_location_per_shop": 0, "extra_location_per_shop": 5,
+               "exclude_endgame_locations": "included", "exclude_endless_tower": "included",
+               "exclude_superbosses": "included"}
+
+    def test_sizes_stay_inside_the_range(self) -> None:
+        for shop_name, shop in data.shops.items():
+            with self.subTest(shop=shop_name):
+                slots, extra_slots = self.world.shop_sizes[shop_name]
+                self.assertTrue(2 <= slots <= 6)
+                if shop.has_fight:
+                    self.assertTrue(0 <= extra_slots <= 5)
+                else:
+                    self.assertEqual(0, extra_slots)
+
+    def test_sizes_are_not_all_the_same(self) -> None:
+        sizes = {slots for slots, _ in self.world.shop_sizes.values()}
+        self.assertGreater(len(sizes), 1)
+
+    def test_prices_and_locations_match_each_shop_size(self) -> None:
+        shops = self.build_slot_data()["shops"]
+        created = {loc.name for loc in self.multiworld.get_locations(self.player)}
+        for shop_name, shop in data.shops.items():
+            with self.subTest(shop=shop_name):
+                slots, extra_slots = self.world.shop_sizes[shop_name]
+                self.assertEqual(slots, len(shops[shop_name]["prices"]))
+                self.assertEqual(extra_slots, len(shops[shop_name]["extra_prices"]))
+                prefix = f"Merchant ({shop.region}): {shop.name} - "
+                items = {name for name in created if name.startswith(prefix + "Item ")}
+                extras = {name for name in created if name.startswith(prefix + "Extra Item ")}
+                if not items and not extras and slots + extra_slots > 0:
+                    continue  # region not created
+                self.assertEqual({prefix + f"Item {i}" for i in range(1, slots + 1)}, items)
+                self.assertEqual({prefix + f"Extra Item {i}" for i in range(1, extra_slots + 1)}, extras)
+
+
+class TestShopSizeMinimumAboveMaximum(SlotDataAssertions, ClairObscurTestBase):
+    options = {"shopsanity": True, "randomize_shop_sizes": True,
+               "min_location_per_shop": 7, "location_per_shop": 3,
+               "min_extra_location_per_shop": 8, "extra_location_per_shop": 1}
+
+    def test_every_shop_falls_back_to_the_maximum(self) -> None:
+        for shop_name, shop in data.shops.items():
+            with self.subTest(shop=shop_name):
+                self.assertEqual((3, 1 if shop.has_fight else 0), self.world.shop_sizes[shop_name])
+
+
 class TestChromaFixedRange(SlotDataAssertions, ClairObscurTestBase):
     options = {"chroma_pack_type": "random_fixed_range", "min_chroma_pack": 1000, "max_chroma_pack": 2000}
 
