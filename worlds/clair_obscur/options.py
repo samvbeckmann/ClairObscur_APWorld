@@ -382,6 +382,15 @@ class ConsumableMax(OptionCounter):
     default = {name: DEFAULT_CONSUMABLE_AMOUNT for name in sorted(CONSUMABLE_ITEMS)}
 
 
+class SharedLumina(Toggle):
+    """
+    A received Colour of Lumina raises the Lumina points of every character by its amount,
+    instead of going to the inventory. Characters you haven't received yet get them too.
+    """
+    display_name = "Shared Colours of Lumina"
+    default = 0
+
+
 #############################
 ###### DEFAULT STUFF ########
 #############################
@@ -452,6 +461,7 @@ class ClairObscurOptions(PerGameCommonOptions):
     consumable_roll_type: ConsumableRollType
     consumable_min: ConsumableMin
     consumable_max: ConsumableMax
+    shared_lumina: SharedLumina
 
     # AP base
     start_inventory: ClairObscurStartInventory
@@ -477,7 +487,8 @@ OPTIONS_GROUP = [
             FillerWeights,
             ConsumableRollType,
             ConsumableMin,
-            ConsumableMax
+            ConsumableMax,
+            SharedLumina,
         ]),
     OptionGroup(
         "Item & Location Options", [

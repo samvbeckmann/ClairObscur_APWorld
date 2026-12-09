@@ -228,6 +228,9 @@ class ClairObscurWorld(World):
                 # Chroma
                 "chroma_pack_type", "min_chroma_pack", "max_chroma_pack",
 
+                # Consumables
+                "shared_lumina",
+
                 # Cosmetics
                 "cosmetic_shuffle", "deluxe_edition_cosmetics", "randomize_starting_looks",
 
