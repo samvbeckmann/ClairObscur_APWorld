@@ -1,3 +1,7 @@
+import json
+from typing import Any
+
+from BaseClasses import CollectionState, MultiWorld
 import importlib.util
 import math
 import os
@@ -6,6 +10,7 @@ from unittest import mock
 
 from .. import tracker
 from .. import ClairObscurWorld
+from . import ClairObscurTestBase
 
 _TOOL = os.path.join(os.path.dirname(__file__), "..", "tools", "fit_map_calibration.py")
 _spec = importlib.util.spec_from_file_location("fit_map_calibration", _TOOL)
@@ -189,3 +194,44 @@ class TestCheckPositions(unittest.TestCase):
         mapping = fit.load_location_mapping(pack)
         self.assertGreater(len(mapping), 100)
         self.assertTrue(all(not ref.startswith("@") for ref in mapping.values()))
+
+
+class TestTrackerRegeneration(ClairObscurTestBase):
+    """Universal Tracker regenerates the world from the seed's slot data, with another seed and the yaml it has"""
+    options = {"goal": "simon", "exclude_endgame_locations": "included", "shopsanity": True,
+               "fighting_merchant": True, "randomize_shop_sizes": True, "location_per_shop": 8,
+               "min_location_per_shop": 1, "extra_location_per_shop": 8, "min_extra_location_per_shop": 1,
+               "area_logic": "no_logic", "progressive_upgrade_count": 12}
+
+    def regenerate(self, slot_data: dict[str, Any]) -> MultiWorld:
+        from argparse import Namespace
+        from worlds import AutoWorld
+        from worlds.AutoWorld import call_all
+        multiworld = MultiWorld(1)
+        multiworld.game[self.player] = self.game
+        multiworld.player_name = {self.player: "Tester"}
+        multiworld.set_seed(self.multiworld.seed + 1)
+        multiworld.re_gen_passthrough = {self.game: ClairObscurWorld.interpret_slot_data(slot_data)}
+        args = Namespace()
+        # The tracker's yaml: every option at its default
+        for name, option in AutoWorld.AutoWorldRegister.world_types[self.game].options_dataclass.type_hints.items():
+            setattr(args, name, {self.player: option.from_any(option.default)})
+        multiworld.set_options(args)
+        multiworld.state = CollectionState(multiworld)
+        for step in ("generate_early", "create_regions", "create_items", "set_rules", "connect_entrances"):
+            call_all(multiworld, step)
+        return multiworld
+
+    def test_tracker_has_the_seeds_locations_and_upgrade_curve(self) -> None:
+        from Fill import distribute_items_restrictive
+        from worlds.AutoWorld import call_all
+        distribute_items_restrictive(self.multiworld)
+        call_all(self.multiworld, "post_fill")
+        slot_data = json.loads(json.dumps(self.world.fill_slot_data()))
+
+        tracker = self.regenerate(slot_data)
+        tracker_world = tracker.worlds[self.player]
+        self.assertEqual({loc.name for loc in self.multiworld.get_locations(self.player)},
+                         {loc.name for loc in tracker.get_locations(self.player)})
+        self.assertEqual(self.world.shop_sizes, tracker_world.shop_sizes)
+        self.assertEqual(self.world.upgrade_levels, tracker_world.upgrade_levels)
