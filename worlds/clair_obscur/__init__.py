@@ -105,6 +105,23 @@ class ClairObscurWorld(World):
     # Universal Tracker collects this in a second pass to show sequence breaks. It is never in the pool,
     # so generation never relies on it
     glitches_item_name = tracker.SEQUENCE_BREAK
+    # Universal Tracker regenerates the world from the seed's slot data, not from a yaml
+    ut_can_gen_without_yaml = True
+
+    @staticmethod
+    def interpret_slot_data(slot_data: dict[str, Any]) -> dict[str, Any]:
+        return slot_data
+
+    def tracker_slot_data(self) -> dict[str, Any] | None:
+        """The real seed's slot data when Universal Tracker is regenerating this world, else None"""
+        return getattr(self.multiworld, "re_gen_passthrough", {}).get(self.game)
+
+    def apply_tracker_options(self, slot_data: dict[str, Any]) -> None:
+        """Take the seed's options over the yaml's: a seed from before an option was in slot data keeps the yaml's"""
+        for name, value in slot_data.get("options", {}).items():
+            option = getattr(self.options, name, None)
+            if option is not None:
+                setattr(self.options, name, type(option).from_any(value))
     highest_location_level = MAX_GEAR_LEVEL
 
     def upgrades_needed(self, level: int) -> int:
@@ -122,6 +139,10 @@ class ClairObscurWorld(World):
         return lambda state, pl=self.player: state.has_all_counts(counts, pl)             or state.has(tracker.SEQUENCE_BREAK, pl)
 
     def generate_early(self) -> None:
+        tracker_slot_data = self.tracker_slot_data()
+        if tracker_slot_data:
+            self.apply_tracker_options(tracker_slot_data)
+
         if self.options.max_chroma_pack < self.options.min_chroma_pack:
             self.options.max_chroma_pack.value = self.options.min_chroma_pack.value
 
@@ -157,6 +178,19 @@ class ClairObscurWorld(World):
         max_level = self.max_gear_level()
         self.upgrade_count = effective_upgrade_count(self.options.progressive_upgrade_count.value, max_level)
         self.upgrade_levels = upgrade_levels(self.upgrade_count, max_level)
+
+        if tracker_slot_data:
+            self.use_tracker_rolls(tracker_slot_data)
+
+    def use_tracker_rolls(self, slot_data: dict[str, Any]) -> None:
+        """What generation rolled at random, as the seed has it: shop sizes and the upgrade curve"""
+        for shop_name, prices in slot_data.get("shops", {}).items():
+            if shop_name in self.shop_sizes:
+                self.shop_sizes[shop_name] = (len(prices.get("prices", [])), len(prices.get("extra_prices", [])))
+        levels = slot_data.get("upgrade_levels")
+        if levels:
+            self.upgrade_levels = list(levels)
+            self.upgrade_count = len(levels) - 1
 
     def create_items(self) -> None:
         self.item_pool = []
@@ -236,6 +270,9 @@ class ClairObscurWorld(World):
             "options": self.options.as_dict(
                 "goal", "goal_requirement",
                 "char_shuffle", "starting_char", "gestral_shuffle", "shuffle_free_aim",
+                # Only Universal Tracker reads these: they shape locations and logic
+                "area_logic", "fighting_merchant", "progressive_upgrade_count",
+                "max_equip_level", "custom_max_equip_level",
                 "exclude_endgame_locations", "exclude_endless_tower", "exclude_superbosses",
                 "gestral_beach_rewards",
                 "endless_tower_warp",
