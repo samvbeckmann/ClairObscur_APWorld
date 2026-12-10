@@ -409,39 +409,6 @@
       "Area - Verso's Drafts": 1
     }
   },
-
-  {
-    "from": "Isle of the Eyes",
-    "to": "Isle of the Eyes - The Crows",
-    "condition": {}
-  },
-  {
-    "from": "The Crows",
-    "to": "Isle of the Eyes - The Crows",
-    "condition": {}
-  },
-
-  {
-    "from": "Ancient Sanctuary",
-    "to": "Ancient Sanctuary or Forgotten Battlefield",
-    "condition": {}
-  },
-  {
-    "from": "Forgotten Battlefield",
-    "to": "Ancient Sanctuary or Forgotten Battlefield",
-    "condition": {}
-  },
-
-  {
-    "from": "Esquie's Nest",
-    "to": "Esquie's Nest or Monolith",
-    "condition": {}
-  },
-  {
-    "from": "The Monolith",
-    "to": "Esquie's Nest or Monolith",
-    "condition": {}
-  },
   {"from": "Flying Waters", "to": "Manor", "condition": {}},
   {"from": "WM: South Sea", "to": "Manor", "condition": {}},
   {"from": "Gestral Village", "to": "Manor", "condition": {}},

@@ -3,6 +3,7 @@
         "region_name": "Ancient Sanctuary",
         "level": 4,
         "locations": [
+            "Ancient Sanctuary: Entrance - Across bridge",
             "Ancient Sanctuary: Entrance - Past climbing handholds",
             "Ancient Sanctuary: Sanctuary Maze - In dark cave before shortcut to flag 1",
             "Ancient Sanctuary: Giant Bell Alley - Up ramp after boss",
@@ -60,6 +61,7 @@
         "region_name": "Esquie's Nest",
         "level": 5,
         "locations": [
+            "Esquies Nest: Get Outta My Way! - Go right from Sunniso",
             "Esquies Nest: Take shortcut out from Esquie's room. Wheeeeee",
             "Esquies Nest: Francois - I hid this item - find it before Fran Fran",
             "Esquies Nest: Esquie's Room - Did you get my rock from Fran Fran?",
@@ -137,6 +139,7 @@
         "region_name": "Forgotten Battlefield",
         "level": 8,
         "locations": [
+            "Forgotten Battlefield: Fort Ruins - In left ruins near dead end",
             "Forgotten Battlefield: Main Gate - Left side wooden deck",
             "Forgotten Battlefield: Main Gate - Right side near outer wall",
             "Forgotten Battlefield: Battlefield - On wooden platform near Petank end",
@@ -325,6 +328,7 @@
         "region_name": "The Monolith",
         "level": 15,
         "locations": [
+            "Monolith: Tainted Lumiere - Left before Expedition Flag",
             "Manor: From Inside the Monolith - Near the vase on a table",
             "Monolith: Tainted Meadows - Detour near Eveque",
             "Monolith: Tainted Cliffs - In front of bastard Mime room zipline",
@@ -625,6 +629,7 @@
         "level": 22,
         "gear_per_check": true,
         "locations": [
+            "Isle of the Eyes: Item 2",
             "Isle of the Eyes: Item 1",
             "Isle of the Eyes: Chromatic Boucheclier",
             "Isle of the Eyes: Petank"
@@ -634,6 +639,7 @@
         "region_name": "The Crows",
         "level": 1,
         "locations": [
+            "The Crows: Item",
             "The Crows: Chromatic Chapelier"
         ]
     },
@@ -1171,27 +1177,6 @@
             "Verso's Drafts: Licornapieds",
             "Root of All Evil: Osquio",
             "Verso's Drafts: Mime"
-        ]
-    },
-    {
-        "region_name": "Isle of the Eyes - The Crows",
-        "level": 1,
-        "locations": [
-            "Isle of the Eyes - The Crows: Item 2 or Item"
-        ]
-    },
-    {
-        "region_name": "Ancient Sanctuary or Forgotten Battlefield",
-        "level": 1,
-        "locations": [
-            "Ancient Sanctuary or Forgotten Battlefield: Entrance - Across bridge or Fort Ruins - In left ruins near dead end"
-        ]
-    },
-    {
-        "region_name": "Esquie's Nest or Monolith",
-        "level": 1,
-        "locations": [
-            "Esquie's Nest or Monolith: Get Outta My Way! - Go right from Sunniso or Tainted Lumiere - Left before Expedition Flag"
         ]
     }
 ]
