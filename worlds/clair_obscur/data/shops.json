@@ -67,6 +67,7 @@
   {
     "name": "Jumeliba",
     "region": "WM: First Continent North",
+    "condition": {"Progressive Rock": 1},
     "datatable": "CustomizationMerchants/DT_Merchant_WM_15.DT_Merchant_WM_15",
     "has_fight": false,
     "unlock_item": null,

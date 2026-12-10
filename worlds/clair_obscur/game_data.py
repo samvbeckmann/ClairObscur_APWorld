@@ -31,6 +31,8 @@ class ClairObscurShopData(NamedTuple):
     has_fight: bool
     unlock_item: str | None
     base_id: int
+    # Items needed to reach the merchant inside his region
+    condition: dict[str, int] = {}
 
 
 class ClairObscurRegionData:
@@ -93,6 +95,7 @@ def populate_data_shops() -> dict[str, ClairObscurShopData]:
             shop_has_fight,
             shop_unlock_item,
             base_id,
+            shop.get("condition", {}),
         )
 
         shops[shop_name] = new_shop
