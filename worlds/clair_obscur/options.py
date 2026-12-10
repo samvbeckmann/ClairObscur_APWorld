@@ -215,7 +215,7 @@ class TrapChance(Range):
     """
     The chance for any filler item to be replaced with a trap. Trap Weights picks which trap.
     Feet Trap: plays the "My, what lovely feet" voice line and shows you some feet pics. Are you sure about this....?
-    Gold Tax Trap: takes 20% of your Chroma.
+    Gold Tax Trap: takes a share of your Chroma (see Gold Tax Percent).
     Exhaustion Trap: the party's AP drops to 0 in the next battle (or the current one).
     Ambush Trap: the party's HP is halved in the next battle (or the current one).
     """
@@ -223,6 +223,15 @@ class TrapChance(Range):
     range_start = 0
     range_end = 100
     default = 0
+
+class GoldTaxPercent(Range):
+    """
+    How much of your Chroma a Gold Tax Trap takes, in percent
+    """
+    display_name = "Gold Tax Percent"
+    range_start = 5
+    range_end = 50
+    default = 20
 
 class ChromaPackType(Choice):
     """
@@ -460,6 +469,7 @@ class ClairObscurOptions(PerGameCommonOptions):
     area_logic: AreaLogic
     trap_chance: TrapChance
     trap_weights: TrapWeights
+    gold_tax_percent: GoldTaxPercent
     filler_weights: FillerWeights
 
     # Chroma pack
@@ -511,6 +521,7 @@ OPTIONS_GROUP = [
             FillerWeights,
             TrapChance,
             TrapWeights,
+            GoldTaxPercent,
             ConsumableRollType,
             ConsumableMin,
             ConsumableMax,
