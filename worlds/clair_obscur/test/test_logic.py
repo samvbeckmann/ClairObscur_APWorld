@@ -4,6 +4,7 @@ from BaseClasses import CollectionState
 from . import ClairObscurTestBase, MixinBase
 from ..upgrades import UPGRADE_ITEMS, effective_upgrade_count, upgrade_levels, upgrades_needed
 from ..game_data import data
+from ..tracker import SEQUENCE_BREAK
 
 
 class TestDataDrivenConditions(ClairObscurTestBase):
@@ -311,3 +312,37 @@ class TestBoatGraveyard(ClairObscurTestBase):
     def test_swimming_alone_does_not(self) -> None:
         self.assertFalse(self.state_with_rocks(2, skip=("Area - Forgotten Battlefield",))
                          .can_reach_location(self.location, self.player))
+
+
+class TestSprong(ClairObscurTestBase):
+    """Sprong is reached by swimming. Painted Power and level 24 are in logic, but only a sequence break without."""
+    options = {"goal": "simon", "exclude_endgame_locations": "included"}
+    location = "World Map: Sprong"
+
+    def state_swimming(self, skip: tuple[str, ...] = ()) -> CollectionState:
+        state = self.empty_state()
+        rocks = 2
+        for item in self.multiworld.get_items():
+            if item.name == "Progressive Rock":
+                if rocks > 0:
+                    state.collect(item)
+                    rocks -= 1
+            elif item.name not in skip:
+                state.collect(item)
+        return state
+
+    def test_swimming_reaches_it(self) -> None:
+        self.assertTrue(self.state_swimming().can_reach_location(self.location, self.player))
+
+    def test_painted_power_is_needed_in_logic(self) -> None:
+        self.assertFalse(self.state_swimming(skip=("Painted Power",))
+                         .can_reach_location(self.location, self.player))
+
+    def test_gear_is_needed_in_logic(self) -> None:
+        self.assertFalse(self.state_swimming(skip=tuple(UPGRADE_ITEMS))
+                         .can_reach_location(self.location, self.player))
+
+    def test_both_are_a_sequence_break(self) -> None:
+        state = self.state_swimming(skip=("Painted Power", *UPGRADE_ITEMS))
+        state.collect(self.world.create_item(SEQUENCE_BREAK), True)
+        self.assertTrue(state.can_reach_location(self.location, self.player))

@@ -22,6 +22,8 @@ class ClairObscurLocationData(NamedTuple):
     pictos_level: int
     multiple: bool
     id: int
+    # Items the check is in logic with but can be done without: a sequence break for the tracker
+    soft_condition: dict[str, int] = {}
 
 class ClairObscurShopData(NamedTuple):
     name: str
@@ -126,7 +128,8 @@ def populate_data_locations() -> dict[str, ClairObscurLocationData]:
             location["type"],
             pictos,
             multiple,
-            location_id
+            location_id,
+            location.get("soft_condition", {})
         )
 
         locations[location_name] = new_location
