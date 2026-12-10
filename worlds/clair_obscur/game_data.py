@@ -35,11 +35,14 @@ class ClairObscurRegionData:
     name: str
     locations: list[str]
     pictos_level: int
+    # The gear level is on each check, not on the way in: checks without a level of their own are free once inside
+    gear_per_check: bool
 
-    def __init__(self, name: str, pictos: int):
+    def __init__(self, name: str, pictos: int, gear_per_check: bool = False):
         self.name = name
         self.locations = []
         self.pictos_level = pictos if pictos is not None else 1
+        self.gear_per_check = gear_per_check
 
 class ClairObscurRegionConnection:
     origin_region: str
@@ -173,7 +176,8 @@ def populate_data_regions() -> dict[str, ClairObscurRegionData]:
         region_level = region["level"]
         current_region_data = ClairObscurRegionData(
             region_name,
-            region_level
+            region_level,
+            region.get("gear_per_check", False)
         )
 
         for location_name in region["locations"]:

@@ -40,14 +40,11 @@ def connect_regions(world: "ClairObscurWorld"):
 
         #Gear level condition: enough Progressive Weapon and Pictos Upgrades for the area level
         lvl = data.regions[destination.name].pictos_level
-        if lvl > 1 and world.upgrades_needed(lvl) > 0:
+        if lvl > 1 and not data.regions[destination.name].gear_per_check and world.upgrades_needed(lvl) > 0:
             add_rule(entrance, world.has_gear_level(lvl))
 
-    #Endless Tower warp: the pause menu button reaches the tower from anywhere, still gated by gear level
+    #Endless Tower warp: the pause menu button reaches the tower from anywhere. Its checks keep their gear levels
     if world.options.endless_tower_warp:
         menu = world.multiworld.get_region("Menu", player)
         tower = world.multiworld.get_region(TOWER_REGION, player)
-        warp = menu.connect(tower, "Endless Tower Warp")
-        lvl = data.regions[tower.name].pictos_level
-        if lvl > 1 and world.upgrades_needed(lvl) > 0:
-            add_rule(warp, world.has_gear_level(lvl))
+        menu.connect(tower, "Endless Tower Warp")

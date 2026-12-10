@@ -284,3 +284,30 @@ class TestEndlessTowerWarpOff(ClairObscurTestBase):
             if item.name != "Painted Power":
                 state.collect(item)
         self.assertFalse(state.can_reach_location("Endless Tower: Stage 1-1", self.player))
+
+
+class TestBoatGraveyard(ClairObscurTestBase):
+    """The Boat Graveyard is on the second continent's south coast: coral, or through Forgotten Battlefield"""
+    location = "Boat Graveyard item"
+
+    def state_with_rocks(self, rocks: int, skip: tuple[str, ...] = ()) -> CollectionState:
+        state = self.empty_state()
+        for item in self.multiworld.get_items():
+            if item.name == "Progressive Rock":
+                if rocks > 0:
+                    state.collect(item)
+                    rocks -= 1
+            elif item.name not in skip:
+                state.collect(item)
+        return state
+
+    def test_coral_reaches_it(self) -> None:
+        self.assertTrue(self.state_with_rocks(3, skip=("Area - Forgotten Battlefield",))
+                        .can_reach_location(self.location, self.player))
+
+    def test_forgotten_battlefield_reaches_it(self) -> None:
+        self.assertTrue(self.state_with_rocks(2).can_reach_location(self.location, self.player))
+
+    def test_swimming_alone_does_not(self) -> None:
+        self.assertFalse(self.state_with_rocks(2, skip=("Area - Forgotten Battlefield",))
+                         .can_reach_location(self.location, self.player))

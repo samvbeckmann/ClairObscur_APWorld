@@ -154,7 +154,8 @@ def create_locations(world: "ClairObscurWorld", regions: dict[str, Region]) -> N
 
             if location_data.pictos_level > 1:
                 #Checks location_data rather than location_level here as this doesn't need to run if there's already
-                #a region access rule for the gear level.
+                #a region access rule for the gear level. In a gear_per_check region, a check without a level of
+                #its own is free.
                 if world.upgrades_needed(location_level) > 0:
                     add_rule(location, world.has_gear_level(location_level))
 

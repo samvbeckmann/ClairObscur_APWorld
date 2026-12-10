@@ -899,6 +899,7 @@
         "level": 1,
         "locations": [
             "World Map: Second Continent - Outside Boat Graveyard",
+            "Boat Graveyard item",
             "World Map: Second Continent - Ruined wall near Coastal Cave",
             "World Map: Second Continent - On the hill north of Stone Quarry",
             "World Map: West of Forgotten Battlefield exit",
@@ -936,7 +937,6 @@
         "level": 1,
         "locations": [
             "World Map: Second Continent - Beach east of Old Lumiere north exit",
-            "Boat Graveyard item",
             "World Map: Second Continent - East each along western river",
             "World Map: West beach along western river",
             "World Map: North Sea - Paint spike on beach east of Sirene island",
@@ -1035,6 +1035,7 @@
     {
         "region_name": "Endless Tower",
         "level": 21,
+        "gear_per_check": true,
         "locations": [
             "Endless Tower: Underneath the right staircase",
             "Endless Tower: Stage 1-1",
