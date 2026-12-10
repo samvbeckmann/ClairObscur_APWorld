@@ -2,7 +2,8 @@ from collections import defaultdict
 from typing import TYPE_CHECKING
 
 from BaseClasses import Location, Region, LocationProgressType
-from .const import BASE_OFFSET, LOCATION_OFFSET, EXCLUDED_SHOPS, MAX_SHOP_SLOT, SHOP_ID_BASE, SHOP_ID_RESERVED
+from .const import BASE_OFFSET, LOCATION_OFFSET, EXCLUDED_SHOPS, MAX_SHOP_SLOT, SHOP_ID_BASE, SHOP_ID_RESERVED, \
+    TOWER_REGION, TOWER_SKY_ENTRANCE
 from .game_data import data, ClairObscurLocationData, ClairObscurShopData
 from .options import ExcludeSuperbosses, ExcludeEndlessTower, ExcludeEndgameLocations, GestralBeachRewards
 from ..generic.Rules import add_rule
@@ -106,15 +107,6 @@ def create_locations(world: "ClairObscurWorld", regions: dict[str, Region]) -> N
 
     for region_name, region in regions.items():
         if region_name == "Menu": continue
-        is_endless_tower = region_name.startswith("Endless Tower") and region_name != "Endless Tower Superbosses"
-
-        if (world.options.exclude_superbosses == ExcludeSuperbosses.option_excluded and
-                region_name == "Endless Tower Superbosses"):
-            continue
-
-        if world.options.exclude_endless_tower == ExcludeEndlessTower.option_excluded and is_endless_tower:
-            continue
-
         region_data = data.regions[region_name]
         region_level = region_data.pictos_level
         if (world.options.exclude_endgame_locations == ExcludeEndgameLocations.option_excluded and
@@ -129,6 +121,13 @@ def create_locations(world: "ClairObscurWorld", regions: dict[str, Region]) -> N
 
             location_data = data.locations[location_name]
             location_level = max(location_data.pictos_level, region_level)
+            # The tower is one region: its superbosses are told apart by type, each check has its own level
+            is_superboss = region_name == TOWER_REGION and location_data.type == "Superboss"
+            is_endless_tower = region_name == TOWER_REGION and not is_superboss
+            if world.options.exclude_superbosses == ExcludeSuperbosses.option_excluded and is_superboss:
+                continue
+            if world.options.exclude_endless_tower == ExcludeEndlessTower.option_excluded and is_endless_tower:
+                continue
             if (location_data.type in excluded_types or
                     (world.options.exclude_endgame_locations == ExcludeEndgameLocations.option_excluded and
                      location_level > exclusion_level) or
@@ -162,6 +161,10 @@ def create_locations(world: "ClairObscurWorld", regions: dict[str, Region]) -> N
             if (world.options.exclude_endgame_locations == ExcludeEndgameLocations.option_filler and
                     location_level >= exclusion_level):
                 location.progress_type = LocationProgressType.EXCLUDED
+
+            if is_superboss and world.options.endless_tower_warp:
+                # The warp only leads to the stages: superbosses keep the way in from the sky
+                add_rule(location, lambda state, pl=world.player: state.can_reach_entrance(TOWER_SKY_ENTRANCE, pl))
 
             if world.options.exclude_endless_tower == ExcludeEndlessTower.option_filler and is_endless_tower:
                 location.progress_type = LocationProgressType.EXCLUDED

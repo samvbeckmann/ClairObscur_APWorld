@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from .const import GOAL_REGIONS
+from .const import GOAL_REGIONS, GOAL_LEVELS
 from .options import GoalRequirement
 from ..generic.Rules import add_rule
 
@@ -11,16 +11,17 @@ def set_rules(world: "ClairObscurWorld") -> None:
     player = world.player
     mw = world.multiworld
 
-    goal_regions = [GOAL_REGIONS[name] for name in sorted(world.options.goal.value)]
+    goals = sorted(world.options.goal.value)
+    # Reaching the goal's region, and its gear level when the goal is deeper in
+    reached = {name: (lambda state, region=GOAL_REGIONS[name], level=GOAL_LEVELS.get(name),
+                      gear=world.has_gear_level(GOAL_LEVELS.get(name, 1)):
+                      state.can_reach_region(region, player) and (level is None or gear(state)))
+               for name in goals}
 
     if world.options.goal_requirement == GoalRequirement.option_all:
-        mw.completion_condition[player] = (
-            lambda state: all(state.can_reach_region(region, player) for region in goal_regions)
-        )
+        mw.completion_condition[player] = lambda state: all(reached[name](state) for name in goals)
     else:
-        mw.completion_condition[player] = (
-            lambda state: any(state.can_reach_region(region, player) for region in goal_regions)
-        )
+        mw.completion_condition[player] = lambda state: any(reached[name](state) for name in goals)
 
     #Major map connections- the playthrough will always go through these.
     major_connection_1 = mw.get_entrance("WM: First Continent South -> WM: South Sea", player)
