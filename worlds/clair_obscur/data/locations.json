@@ -1024,7 +1024,7 @@
         "name": "Frozen Hearts: Icebound Train Station - Past Paint Cage",
         "location": "Frozen Hearts",
         "original_item": "ChromaPack_Large",
-        "condition": {"Free Aim":  1},
+        "condition": {},
         "type": "Chest",
         "id": 113
     },
@@ -2655,9 +2655,7 @@
         "name": "Old Lumiere: Manor Gardens - Paint Cage",
         "location": "Old Lumiere",
         "original_item": "Redalim",
-        "condition": {
-            "Paint Break": 1,
-            "Free Aim":  1},
+        "condition": {"Free Aim": 1},
         "type": "Chest",
             "id": 294
     },
@@ -3098,9 +3096,7 @@
         "name": "Stone Wave Cliffs: Old Farm - Paint cage",
         "location": "Sea Cliff",
         "original_item": "Duenum",
-        "condition": {
-            "Paint Break": 1,
-            "Free Aim":  1},
+        "condition": {"Free Aim": 1},
         "type": "Chest",
             "id": 343
     },
@@ -5338,6 +5334,7 @@
         "location": "Painting Workshop",
         "original_item": "",
         "condition": {
+            "Progressive Rock": 4,
             "Shape of the Beast": 1,
             "Colour of the Beast": 1,
             "Light of the Beast": 1,
@@ -5547,6 +5544,7 @@
         "original_item": "",
         "condition": {"Free Aim": 1},
         "type": "Boss",
+        "pictos_level": 22,
         "boss_type": "Chromatic",
         "id": 611
     },
@@ -6714,6 +6712,7 @@
         "original_item": "",
         "condition": {},
         "type": "Boss",
+        "pictos_level": 22,
         "boss_type": "Petank",
         "id": 722
     },
@@ -7056,7 +7055,7 @@
         "name": "Verso's Drafts: Open Playground - By the blue Licornes in the bath",
         "internal_name": "Chest_SideLevel_VersosDraft_10",
         "location": "Verso's Drafts",
-        "condition": {"Free Aim": 1},
+        "condition": {},
         "original_item": "",
         "type": "Chest",
         "id": 759
@@ -7065,7 +7064,7 @@
         "name": "Verso's Drafts: Gestral Baths - Across the Esquie platforms in the forest",
         "internal_name": "Chest_SideLevel_VersosDraft_11",
         "location": "Verso's Drafts",
-        "condition": {"Free Aim": 1},
+        "condition": {},
         "original_item": "",
         "type": "Chest",
         "id": 760
@@ -7334,7 +7333,7 @@
         "name": "Verso's Drafts: Half-baked Gestral",
         "internal_name": "VD_GestralBalloon*1",
         "location": "Verso's Drafts",
-        "condition": {},
+        "condition": {"Free Aim": 1},
         "original_item": "",
         "type": "Boss",
         "boss_type": "Normal",

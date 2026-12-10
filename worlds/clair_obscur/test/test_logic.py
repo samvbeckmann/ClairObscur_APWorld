@@ -1,5 +1,5 @@
 import unittest
-from BaseClasses import CollectionState
+from BaseClasses import CollectionState, LocationProgressType
 
 from . import ClairObscurTestBase, MixinBase
 from ..upgrades import UPGRADE_ITEMS, effective_upgrade_count, upgrade_levels, upgrades_needed
@@ -82,7 +82,9 @@ class GearGatingAssertions(MixinBase):
     def one_region_per_level(self) -> dict[int, str]:
         one_per_level = {}
         for region_name, region_data in data.regions.items():
-            if region_data.pictos_level > 1 and region_name in self.multiworld.regions.region_cache[self.player]:
+            # A gear_per_check region gates its checks, not its entrance
+            if (region_data.pictos_level > 1 and not region_data.gear_per_check
+                    and region_name in self.multiworld.regions.region_cache[self.player]):
                 one_per_level.setdefault(region_data.pictos_level, region_name)
         return one_per_level
 
@@ -441,3 +443,41 @@ class TestComparedWithPack(ClairObscurTestBase):
     def test_monocos_station_is_level_9(self) -> None:
         self.assertEqual(9, data.regions["Monoco's Station"].pictos_level)
         self.assertEqual(8, data.shops["White Bruler"].pictos_level)
+
+
+class TestComparedWithPackAgain(ClairObscurTestBase):
+    """Second round of decisions from comparing with the pack"""
+    options = {"goal": "simon", "exclude_endgame_locations": "included", "shopsanity": True,
+               "fighting_merchant": True, "area_logic": "no_logic", "char_shuffle": False}
+
+    def state_without(self, *names: str, rocks: int = 5) -> CollectionState:
+        state = self.empty_state()
+        for item in self.multiworld.get_items():
+            if item.name == "Progressive Rock":
+                if rocks > 0:
+                    state.collect(item)
+                    rocks -= 1
+            elif item.name not in names:
+                state.collect(item)
+        return state
+
+    def test_isle_of_the_eyes_chest_is_free_but_its_bosses_need_gear(self) -> None:
+        state = self.state_without(*UPGRADE_ITEMS)
+        self.assertTrue(state.can_reach_location("Isle of the Eyes: Item 1", self.player))
+        self.assertFalse(state.can_reach_location("Isle of the Eyes: Petank", self.player))
+
+    def test_lampmaster_needs_flight_to_put_the_parts_in(self) -> None:
+        self.assertFalse(self.state_without(rocks=3).can_reach_location("Painting Workshop: Lampmaster", self.player))
+        self.assertTrue(self.state_without(rocks=4).can_reach_location("Painting Workshop: Lampmaster", self.player))
+
+    def test_chosen_path_only_gets_filler(self) -> None:
+        for location in self.multiworld.get_region("The Chosen Path", self.player).locations:
+            self.assertEqual(LocationProgressType.EXCLUDED, location.progress_type, location.name)
+
+    def test_sacred_river_merchant_fight_wants_painted_power(self) -> None:
+        from ..locations import shop_location_name
+        fight = shop_location_name(data.shops["Gestral Merchant"], "Fight")
+        state = self.state_without("Painted Power")
+        self.assertFalse(state.can_reach_location(fight, self.player))
+        state.collect(self.world.create_item(SEQUENCE_BREAK), True)
+        self.assertTrue(state.can_reach_location(fight, self.player))

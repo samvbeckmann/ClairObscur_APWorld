@@ -35,6 +35,8 @@ class ClairObscurShopData(NamedTuple):
     pictos_level: int = 1
     # Region the merchant is reached from, when it isn't the one in his locations' names
     logic_region: str | None = None
+    # Items needed to beat him, on top of reaching him
+    fight_condition: dict[str, int] = {}
 
 
 class ClairObscurRegionData:
@@ -100,6 +102,7 @@ def populate_data_shops() -> dict[str, ClairObscurShopData]:
             shop.get("condition", {}),
             shop.get("pictos_level", 1),
             shop.get("logic_region"),
+            shop.get("fight_condition", {}),
         )
 
         shops[shop_name] = new_shop
