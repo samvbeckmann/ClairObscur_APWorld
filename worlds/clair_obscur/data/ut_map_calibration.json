@@ -1,0 +1,493 @@
+{
+  "LevelMain_EsquieNest": [
+    {
+      "map": "Esquie's Nest",
+      "matrix": [
+        0.003548,
+        0.034297,
+        -0.034297,
+        0.003548,
+        374.387738,
+        983.310182
+      ],
+      "points": 2,
+      "rms_px": 0.0,
+      "size": [
+        1019,
+        1314
+      ]
+    }
+  ],
+  "Level_AncientSanctuary_Main_V2": [
+    {
+      "map": "Ancient Sanctuary",
+      "matrix": [
+        -0.000383,
+        -0.016189,
+        0.016189,
+        -0.000383,
+        1080.916188,
+        111.200516
+      ],
+      "points": 4,
+      "rms_px": 7.0,
+      "size": [
+        662,
+        698
+      ]
+    }
+  ],
+  "Level_CleaFlyingHouse_Main": [
+    {
+      "map": "Flying Manor",
+      "matrix": [
+        0.00027,
+        -0.020131,
+        0.020131,
+        0.00027,
+        573.278003,
+        866.309894
+      ],
+      "points": 6,
+      "rms_px": 13.5,
+      "size": [
+        1060,
+        893
+      ]
+    }
+  ],
+  "Level_DarkShores_Main_V1": [
+    {
+      "map": "Dark Shores",
+      "matrix": [
+        -0.000631,
+        -0.02018,
+        0.02018,
+        -0.000631,
+        132.535588,
+        156.681917
+      ],
+      "points": 5,
+      "rms_px": 3.5,
+      "size": [
+        238,
+        273
+      ]
+    }
+  ],
+  "Level_Goblu_Main_V5": [
+    {
+      "map": "Flying Waters",
+      "matrix": [
+        5e-06,
+        0.015011,
+        -0.015011,
+        5e-06,
+        137.746288,
+        -1678.652873
+      ],
+      "points": 4,
+      "rms_px": 7.5,
+      "size": [
+        782,
+        759
+      ]
+    }
+  ],
+  "Level_Lumiere_Main_V2": [
+    {
+      "map": "Lumiere",
+      "matrix": [
+        -9.5e-05,
+        0.010608,
+        -0.010608,
+        -9.5e-05,
+        1372.770081,
+        479.298778
+      ],
+      "points": 6,
+      "rms_px": 5.5,
+      "size": [
+        1575,
+        547
+      ]
+    }
+  ],
+  "Level_Main_ForgottenBattlefield_V2": [
+    {
+      "map": "Forgotten Battlefield",
+      "matrix": [
+        8.3e-05,
+        0.019548,
+        -0.019548,
+        8.3e-05,
+        659.077455,
+        336.699252
+      ],
+      "points": 5,
+      "rms_px": 7.7,
+      "size": [
+        1481,
+        661
+      ]
+    }
+  ],
+  "Level_Main_GestralVillage_V2": [
+    {
+      "map": "Gestral Village",
+      "matrix": [
+        0.016319,
+        0.001483,
+        -0.001483,
+        0.016319,
+        257.78842,
+        62.377306
+      ],
+      "points": 2,
+      "rms_px": 0.0,
+      "size": [
+        593,
+        451
+      ]
+    }
+  ],
+  "Level_MonocoStation": [
+    {
+      "map": "Monoco's Station",
+      "matrix": [
+        0.000565,
+        0.019762,
+        -0.019762,
+        0.000565,
+        181.090045,
+        168.749512
+      ],
+      "points": 2,
+      "rms_px": 0.0,
+      "size": [
+        514,
+        418
+      ]
+    }
+  ],
+  "Level_Monolith_Floor_1": [
+    {
+      "map": "Renoir's Draft",
+      "matrix": [
+        -0.000683,
+        0.022389,
+        -0.022389,
+        -0.000683,
+        561.200146,
+        899.498783
+      ],
+      "points": 2,
+      "rms_px": 0.0,
+      "size": [
+        724,
+        1033
+      ]
+    }
+  ],
+  "Level_Monolith_Interior_Climb_Main": [
+    {
+      "map": "The Monolith",
+      "matrix": [
+        -0.000128,
+        -0.012104,
+        0.012104,
+        -0.000128,
+        870.912099,
+        554.436906
+      ],
+      "points": 8,
+      "rms_px": 16.7,
+      "size": [
+        1675,
+        2062
+      ]
+    }
+  ],
+  "Level_OldLumiere_Main": [
+    {
+      "map": "Old Lumiere",
+      "matrix": [
+        -0.000297,
+        -0.013214,
+        0.013214,
+        -0.000297,
+        230.594321,
+        279.259803
+      ],
+      "points": 5,
+      "rms_px": 8.7,
+      "size": [
+        649,
+        802
+      ]
+    }
+  ],
+  "Level_OraneForest_Main": [
+    {
+      "map": "Falling Leaves",
+      "matrix": [
+        0.020064,
+        0.000642,
+        -0.000642,
+        0.020064,
+        86.513714,
+        744.415254
+      ],
+      "points": 2,
+      "rms_px": 0.0,
+      "size": [
+        389,
+        804
+      ]
+    }
+  ],
+  "Level_Reacher_Main_V2": [
+    {
+      "map": "Reacher",
+      "matrix": [
+        -5e-06,
+        0.019597,
+        -0.019597,
+        -5e-06,
+        971.042599,
+        729.280808
+      ],
+      "points": 5,
+      "rms_px": 17.0,
+      "size": [
+        1136,
+        1700
+      ]
+    }
+  ],
+  "Level_RedForest_Main": [
+    {
+      "map": "Crimson Forest",
+      "matrix": [
+        0.001178,
+        0.02004,
+        -0.02004,
+        0.001178,
+        217.438415,
+        -160.126392
+      ],
+      "points": 2,
+      "rms_px": 0.0,
+      "size": [
+        478,
+        301
+      ]
+    }
+  ],
+  "Level_SeaCliff_Main_V2": [
+    {
+      "map": "Stone Wave Cliffs",
+      "matrix": [
+        -0.017272,
+        -0.000169,
+        0.000169,
+        -0.017272,
+        186.644858,
+        695.690653
+      ],
+      "points": 6,
+      "rms_px": 10.0,
+      "size": [
+        1102,
+        1012
+      ]
+    }
+  ],
+  "Level_Side_FrozenHeart": [
+    {
+      "map": "Frozen Hearts",
+      "matrix": [
+        -5.4e-05,
+        0.019984,
+        -0.019984,
+        -5.4e-05,
+        1486.952827,
+        367.678219
+      ],
+      "points": 4,
+      "rms_px": 7.4,
+      "size": [
+        1944,
+        615
+      ]
+    }
+  ],
+  "Level_Side_TwilightSanctuary": [
+    {
+      "map": "Endless Night Sanctuary",
+      "matrix": [
+        0.0003,
+        0.016797,
+        -0.016797,
+        0.0003,
+        76.647055,
+        634.190991
+      ],
+      "points": 3,
+      "rms_px": 10.0,
+      "size": [
+        570,
+        776
+      ]
+    }
+  ],
+  "Level_Side_VersosDraft": [
+    {
+      "map": "Verso's Drafts",
+      "matrix": [
+        -1.3e-05,
+        -0.012324,
+        0.012324,
+        -1.3e-05,
+        1233.560996,
+        370.483735
+      ],
+      "points": 5,
+      "rms_px": 6.8,
+      "size": [
+        807,
+        647
+      ]
+    }
+  ],
+  "Level_Sirene_Main_V2": [
+    {
+      "map": "Sirene",
+      "matrix": [
+        -0.000227,
+        -0.015201,
+        0.015201,
+        -0.000227,
+        714.425741,
+        462.116421
+      ],
+      "points": 4,
+      "rms_px": 9.6,
+      "size": [
+        1265,
+        1156
+      ]
+    }
+  ],
+  "Level_SpringMeadows_Main_V2": [
+    {
+      "map": "Spring Meadows",
+      "matrix": [
+        -0.013197,
+        0.000235,
+        -0.000235,
+        -0.013197,
+        215.948408,
+        434.464726
+      ],
+      "points": 4,
+      "rms_px": 5.1,
+      "size": [
+        945,
+        620
+      ]
+    }
+  ],
+  "Level_Visages_Main_V1": [
+    {
+      "map": "Visages",
+      "matrix": [
+        -4.1e-05,
+        -0.014812,
+        0.014812,
+        -4.1e-05,
+        954.288611,
+        295.316663
+      ],
+      "points": 5,
+      "rms_px": 17.9,
+      "size": [
+        1672,
+        1101
+      ]
+    }
+  ],
+  "Level_WorldMap_Main_V2": [
+    {
+      "map": "South Continent",
+      "matrix": [
+        0.000531,
+        0.008596,
+        -0.008596,
+        0.000531,
+        828.786404,
+        -5438.085655
+      ],
+      "points": 7,
+      "rms_px": 17.6,
+      "size": [
+        2140,
+        2204
+      ]
+    },
+    {
+      "map": "Middle Continent",
+      "matrix": [
+        0.000328,
+        0.009271,
+        -0.009271,
+        0.000328,
+        1118.360407,
+        -3694.136728
+      ],
+      "points": 5,
+      "rms_px": 61.0,
+      "size": [
+        3428,
+        2188
+      ]
+    },
+    {
+      "map": "North Continent",
+      "matrix": [
+        0.000328,
+        0.009271,
+        -0.009271,
+        0.000328,
+        938.360407,
+        -1466.136728
+      ],
+      "points": 5,
+      "rms_px": 61.0,
+      "size": [
+        3428,
+        2480
+      ],
+      "derived_from": "Middle Continent"
+    }
+  ],
+  "Level_YellowForest_Main": [
+    {
+      "map": "Yellow Harvest",
+      "matrix": [
+        9.6e-05,
+        0.019819,
+        -0.019819,
+        9.6e-05,
+        737.355445,
+        1177.110626
+      ],
+      "points": 3,
+      "rms_px": 7.4,
+      "size": [
+        782,
+        1340
+      ]
+    }
+  ]
+}

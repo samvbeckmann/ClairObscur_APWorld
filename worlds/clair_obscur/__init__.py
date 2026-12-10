@@ -14,6 +14,7 @@ from .options import OPTIONS_GROUP, ClairObscurOptions, ChromaPackType, MaxEquip
     FILLER_ITEMS, DEFAULT_FILLER_SEQUENCE, CATALYST_ITEMS
 from .regions import create_regions, connect_regions
 from .rules import set_rules
+from . import tracker
 from .upgrades import UPGRADE_ITEMS, WEAPON_UPGRADE, PICTOS_UPGRADE, effective_upgrade_count, upgrade_levels, \
     upgrades_needed
 
@@ -63,8 +64,14 @@ class WebClairObscur(WebWorld):
 
 class ClairObscurSettings(settings.Group):
     """
-    Host side settings for Clair Obscur Expedition 33, nothing is needed here
+    Host side settings for Clair Obscur Expedition 33
     """
+    class UTPoptrackerPath(settings.FilePath):
+        """Path to the Clair Obscur PopTracker pack zip, for Universal Tracker's map tab."""
+        description = "Clair Obscur PopTracker pack zip file"
+        required = False
+
+    ut_poptracker_path: UTPoptrackerPath | str = UTPoptrackerPath()
 
 class ClairObscurWorld(World):
     game = "Clair Obscur Expedition 33"
@@ -94,6 +101,7 @@ class ClairObscurWorld(World):
     required_client_version = (0, 6, 3)
 
     settings: ClassVar[ClairObscurSettings]
+    tracker_world: ClassVar[dict[str, Any]] = tracker.tracker_world
     highest_location_level = MAX_GEAR_LEVEL
 
     def upgrades_needed(self, level: int) -> int:
