@@ -1,7 +1,7 @@
 from typing import Any, ClassVar
 
 import settings
-from BaseClasses import Tutorial
+from BaseClasses import ItemClassification, Tutorial
 from Options import OptionError
 from worlds.AutoWorld import WebWorld, World
 from .const import BASE_OFFSET, MAX_GEAR_LEVEL, GOAL_REGIONS, GOAL_LEVEL_CAPS
@@ -102,6 +102,9 @@ class ClairObscurWorld(World):
 
     settings: ClassVar[ClairObscurSettings]
     tracker_world: ClassVar[dict[str, Any]] = tracker.tracker_world
+    # Universal Tracker collects this in a second pass to show sequence breaks. It is never in the pool,
+    # so generation never relies on it
+    glitches_item_name = tracker.SEQUENCE_BREAK
     highest_location_level = MAX_GEAR_LEVEL
 
     def upgrades_needed(self, level: int) -> int:
@@ -116,7 +119,7 @@ class ClairObscurWorld(World):
         """
         needed = self.upgrades_needed(level)
         counts = {WEAPON_UPGRADE: needed, PICTOS_UPGRADE: needed}
-        return lambda state, pl=self.player: state.has_all_counts(counts, pl)
+        return lambda state, pl=self.player: state.has_all_counts(counts, pl)             or state.has(tracker.SEQUENCE_BREAK, pl)
 
     def generate_early(self) -> None:
         if self.options.max_chroma_pack < self.options.min_chroma_pack:
@@ -363,6 +366,9 @@ class ClairObscurWorld(World):
         return amounts
 
     def create_item(self, name: str) -> ClairObscurItem:
+        if name == tracker.SEQUENCE_BREAK:
+            # Event item with no ID: only Universal Tracker creates it
+            return ClairObscurItem(name, ItemClassification.progression, None, self.player)
         return self.create_item_by_id(reverse_offset_item_value(self.item_name_to_id[name]))
 
     def create_item_by_id(self, item_id: int) -> ClairObscurItem:

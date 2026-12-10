@@ -10,7 +10,7 @@ Data storage keys the mod writes ({player} is the slot number):
 data/ut_map_calibration.json turns a level's world x/y into pixels on the PopTracker maps it's drawn on:
     {"<level asset>": [{"map": "<maps.json name>", "matrix": [a, b, c, d, tx, ty], "size": [w, h], ...}, ...]}
     px = a*x + b*y + tx,  py = c*x + d*y + ty
-Most levels have one map; the world map is on all three continent maps. "size" is the map image's size:
+Each level is drawn on one map. "size" is the map image's size:
 positions outside it aren't on that map.
 It's fitted by tools/fit_map_calibration.py from the flags the mod records.
 """
@@ -20,11 +20,13 @@ from typing import Any
 
 POSITION_KEY = "{player}-coe33-position"
 CURRENT_LOCATION_KEY = "{player}-coe33-currentLocation"
+# Universal Tracker's glitched-logic item: being under-levelled for an area shows its checks as sequence breaks
+SEQUENCE_BREAK = "Sequence Break"
 PLAYER_ICON = "images/items/maelle.png"
 
 # The order of the PopTracker pack's maps/maps.json: UT tabs by index
 MAP_ORDER = [
-    "South Continent", "Middle Continent", "North Continent", "Spring Meadows", "Flying Waters",
+    "Continent", "Spring Meadows", "Flying Waters",
     "Ancient Sanctuary", "Gestral Village", "Esquie's Nest", "Stone Wave Cliffs", "Forgotten Battlefield",
     "Monoco's Station", "Old Lumiere", "Visages", "Sirene", "The Monolith", "Lumiere", "Yellow Harvest",
     "Stone Wave Cliffs Cave", "Crimson Forest", "Flying Manor", "Frozen Hearts", "Reacher", "Renoir's Draft",
