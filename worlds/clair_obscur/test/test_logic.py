@@ -346,3 +346,31 @@ class TestSprong(ClairObscurTestBase):
         state = self.state_swimming(skip=("Painted Power", *UPGRADE_ITEMS))
         state.collect(self.world.create_item(SEQUENCE_BREAK), True)
         self.assertTrue(state.can_reach_location(self.location, self.player))
+
+
+class TestJumeliba(ClairObscurTestBase):
+    """Jumeliba is in the north of the first continent, but only Esquie (the first rock) reaches him"""
+    options = {"goal": "simon", "shopsanity": True}
+
+    def location(self) -> str:
+        from ..locations import shop_location_name
+        return shop_location_name(data.shops["Jumeliba"], "Item 1")
+
+    def state_with_rocks(self, rocks: int) -> CollectionState:
+        state = self.empty_state()
+        for item in self.multiworld.get_items():
+            if item.name == "Progressive Rock":
+                if rocks > 0:
+                    state.collect(item)
+                    rocks -= 1
+            else:
+                state.collect(item)
+        return state
+
+    def test_flying_waters_alone_does_not_reach_him(self) -> None:
+        state = self.state_with_rocks(0)
+        self.assertTrue(state.can_reach_region("WM: First Continent North", self.player))
+        self.assertFalse(state.can_reach_location(self.location(), self.player))
+
+    def test_esquie_reaches_him(self) -> None:
+        self.assertTrue(self.state_with_rocks(1).can_reach_location(self.location(), self.player))

@@ -53,6 +53,8 @@ def create_shop_location(
     """
     name = shop_location_name(shop, slot)
     location = ClairObscurLocation(world.player, name, world.location_name_to_id[name], region)
+    if shop.condition:
+        add_rule(location, lambda state, cond=shop.condition, pl=world.player: state.has_all_counts(cond, pl))
     if shop.name in EXCLUDED_SHOPS:
         location.progress_type = LocationProgressType.EXCLUDED
 
