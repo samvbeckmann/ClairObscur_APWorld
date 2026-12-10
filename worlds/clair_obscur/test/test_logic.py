@@ -374,3 +374,11 @@ class TestJumeliba(ClairObscurTestBase):
 
     def test_esquie_reaches_him(self) -> None:
         self.assertTrue(self.state_with_rocks(1).can_reach_location(self.location(), self.player))
+
+
+class TestCratesBeforeFlyingWaters(ClairObscurTestBase):
+    """The crates are on the way from Spring Meadows to Flying Waters: nothing is needed"""
+
+    def test_reachable_with_nothing(self) -> None:
+        self.assertTrue(self.empty_state().can_reach_location(
+            "World Map: First Continent - In crates before Flying Waters", self.player))
