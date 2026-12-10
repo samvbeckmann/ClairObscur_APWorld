@@ -6587,6 +6587,7 @@
         "location": "World Map",
         "original_item": "",
         "condition": {},
+        "soft_condition": {"Painted Power": 1},
         "type": "Boss",
         "boss_type": "Normal",
         "pictos_level":  24,
