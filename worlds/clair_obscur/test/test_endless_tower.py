@@ -9,13 +9,13 @@ TOWER_OPTIONS = {"exclude_endless_tower": "included", "exclude_superbosses": "in
 
 
 def stage_level(location_name: str) -> int:
-    """The gear level each tower check needed when every stage was its own region"""
+    """The gear level each tower check needs: its stage's, 33 for superbosses. The staircase chest is free"""
     stage = re.match(r"Endless Tower: Stage (\d+)-\d", location_name)
     if stage:
         return 20 + int(stage.group(1))
     if data.locations[location_name].type == "Superboss":
         return 33
-    return 21
+    return 1
 
 
 class TestEndlessTowerRegion(ClairObscurTestBase):
@@ -40,6 +40,16 @@ class TestEndlessTowerRegion(ClairObscurTestBase):
                 self.collect_all_but_upgrades(state)
                 self.collect_upgrades(needed, needed, state)
                 self.assertTrue(state.can_reach_location(name, self.player), "not reachable at its level")
+
+
+class TestTowerStaircase(ClairObscurTestBase):
+    options = TOWER_OPTIONS
+
+    def test_the_staircase_chest_needs_no_upgrades(self) -> None:
+        state = self.empty_state()
+        self.collect_all_but_upgrades(state)
+        self.assertTrue(state.can_reach_location("Endless Tower: Underneath the right staircase", self.player))
+        self.assertFalse(state.can_reach_location("Endless Tower: Stage 1-1", self.player))
 
 
 class TestPaintedLoveGoal(ClairObscurTestBase):
