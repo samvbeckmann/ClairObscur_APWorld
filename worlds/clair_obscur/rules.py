@@ -55,35 +55,24 @@ def set_rules(world: "ClairObscurWorld") -> None:
         add_rule(major_connection_2, lambda state: state.has_group("Character", player, 4))
 
     if not world.options.gestral_shuffle:
-        #2 gestrals in First Continent North
-        add_rule(mw.get_location("Lost Gestral reward 1", player),
-                 lambda state: state.has_any_count({"Progressive Rock": 2, "Area - Flying Waters": 1}, player))
-        add_rule(mw.get_location("Lost Gestral reward 2", player),
-                 lambda state: state.has_any_count({"Progressive Rock": 2, "Area - Flying Waters": 1}, player))
+        # Reward N needs N lost gestrals found: count them by the world map areas you can reach
+        # (gear levels included, so an under-levelled route makes the reward a sequence break)
+        gestral_areas = [
+            ("WM: First Continent North", None, 1),
+            ("WM: First Continent North", ("Progressive Rock", 1), 1),  # outside Stone Wave Cliffs, with Esquie
+            ("WM: South Sea", None, 1),
+            ("WM: Second Continent South", None, 1),
+            ("WM: North Sea", None, 2),
+            ("WM: Sky", None, 3),
+        ]
 
-        #1 gestral in South Sea
-        add_rule(mw.get_location("Lost Gestral reward 3", player),
-                 lambda state: state.has("Progressive Rock", player, 2))
+        def gestrals_found(state) -> int:
+            return sum(count for region, item, count in gestral_areas
+                       if state.can_reach_region(region, player) and (item is None or state.has(item[0], player, item[1])))
 
-        #1 in Second Continent South
-        add_rule(mw.get_location("Lost Gestral reward 4", player),
-                 lambda state: (state.has("Progressive Rock", player, 3) or
-                                state.has_all_counts({"Progressive Rock": 2, "Area - Forgotten Battlefield": 1},
-                                                     player)))
-
-        #2 in North Sea
-        add_rule(mw.get_location("Lost Gestral reward 5", player),
-                 lambda state: state.has("Progressive Rock", player, 3))
-        add_rule(mw.get_location("Lost Gestral reward 6", player),
-                 lambda state: state.has("Progressive Rock", player, 3))
-
-        #3 in Sky
-        add_rule(mw.get_location("Lost Gestral reward 7", player),
-                 lambda state: state.has("Progressive Rock", player, 4))
-        add_rule(mw.get_location("Lost Gestral reward 8", player),
-                 lambda state: state.has("Progressive Rock", player, 4))
-        add_rule(mw.get_location("Lost Gestral reward 9", player),
-                 lambda state: state.has("Progressive Rock", player, 4))
+        for reward in range(1, 10):
+            add_rule(mw.get_location(f"Lost Gestral reward {reward}", player),
+                     lambda state, n=reward: gestrals_found(state) >= n)
 
     #Character specific access rules- can't be added to conditions due to shuffle char option
     if world.options.char_shuffle:

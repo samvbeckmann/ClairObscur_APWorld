@@ -22,8 +22,6 @@ class ClairObscurLocationData(NamedTuple):
     pictos_level: int
     multiple: bool
     id: int
-    # Items the check is in logic with but can be done without: a sequence break for the tracker
-    soft_condition: dict[str, int] = {}
 
 class ClairObscurShopData(NamedTuple):
     name: str
@@ -33,6 +31,10 @@ class ClairObscurShopData(NamedTuple):
     base_id: int
     # Items needed to reach the merchant inside his region
     condition: dict[str, int] = {}
+    # Gear level for his slots, above his region's
+    pictos_level: int = 1
+    # Region the merchant is reached from, when it isn't the one in his locations' names
+    logic_region: str | None = None
 
 
 class ClairObscurRegionData:
@@ -96,6 +98,8 @@ def populate_data_shops() -> dict[str, ClairObscurShopData]:
             shop_unlock_item,
             base_id,
             shop.get("condition", {}),
+            shop.get("pictos_level", 1),
+            shop.get("logic_region"),
         )
 
         shops[shop_name] = new_shop
@@ -131,8 +135,7 @@ def populate_data_locations() -> dict[str, ClairObscurLocationData]:
             location["type"],
             pictos,
             multiple,
-            location_id,
-            location.get("soft_condition", {})
+            location_id
         )
 
         locations[location_name] = new_location
@@ -229,7 +232,7 @@ def group_shops_by_region(shops: dict[str, ClairObscurShopData]) -> dict[str, li
     """
     by_region = defaultdict(list)
     for shop in shops.values():
-        by_region[shop.region].append(shop)
+        by_region[shop.logic_region or shop.region].append(shop)
 
     return dict(by_region)
 

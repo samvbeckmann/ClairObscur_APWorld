@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 from BaseClasses import Location, Region, LocationProgressType
 from .const import BASE_OFFSET, LOCATION_OFFSET, EXCLUDED_SHOPS, MAX_SHOP_SLOT, SHOP_ID_BASE, SHOP_ID_RESERVED, \
     TOWER_REGION, TOWER_SKY_ENTRANCE
-from .tracker import SEQUENCE_BREAK
+from .tracker import item_rule
 from .game_data import data, ClairObscurLocationData, ClairObscurShopData
 from .options import ExcludeSuperbosses, ExcludeEndlessTower, ExcludeEndgameLocations, GestralBeachRewards
 from ..generic.Rules import add_rule
@@ -55,6 +55,8 @@ def create_shop_location(
     location = ClairObscurLocation(world.player, name, world.location_name_to_id[name], region)
     if shop.condition:
         add_rule(location, lambda state, cond=shop.condition, pl=world.player: state.has_all_counts(cond, pl))
+    if shop.pictos_level > 1 and world.upgrades_needed(shop.pictos_level) > 0:
+        add_rule(location, world.has_gear_level(shop.pictos_level))
     if shop.name in EXCLUDED_SHOPS:
         location.progress_type = LocationProgressType.EXCLUDED
 
@@ -149,11 +151,7 @@ def create_locations(world: "ClairObscurWorld", regions: dict[str, Region]) -> N
             if conditions:
                 for cond in conditions:
                     if cond in excluded_conditions: continue
-                    amount = conditions[cond]
-                    add_rule(location, lambda state, con=cond, pl=world.player, am=amount: state.has(con, pl, am))
-            for cond, amount in location_data.soft_condition.items():
-                add_rule(location, lambda state, con=cond, pl=world.player, am=amount:
-                         state.has(con, pl, am) or state.has(SEQUENCE_BREAK, pl))
+                    add_rule(location, item_rule(cond, conditions[cond], world.player))
 
             # if location_data.type == "Boss":
             #     location.progress_type = LocationProgressType.PRIORITY

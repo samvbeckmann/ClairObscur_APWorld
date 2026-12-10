@@ -2,6 +2,7 @@
   {
     "name": "White Bruler",
     "region": "Coastal Cave",
+    "pictos_level": 8,
     "datatable": "DT_Merchant_CoastalCave_Bruler.DT_Merchant_CoastalCave_Bruler",
     "has_fight": false,
     "unlock_item": null,
@@ -10,6 +11,7 @@
   {
     "name": "White Cruler",
     "region": "Coastal Cave",
+    "pictos_level": 8,
     "datatable": "DT_Merchant_CoastalCave_Cruler.DT_Merchant_CoastalCave_Cruler",
     "has_fight": false,
     "unlock_item": null,
@@ -85,6 +87,7 @@
   {
     "name": "Colaro",
     "region": "WM: South Sea",
+    "logic_region": "WM: Colaro",
     "datatable": "CustomizationMerchants/DT_Merchant_WM_2.DT_Merchant_WM_2",
     "has_fight": false,
     "unlock_item": null,
@@ -168,6 +171,7 @@
   {
     "name": "Rubiju",
     "region": "WM: North Sea",
+    "logic_region": "WM: Sky",
     "datatable": "CustomizationMerchants/DT_Merchant_WM_16.DT_Merchant_WM_16",
     "has_fight": false,
     "unlock_item": null,

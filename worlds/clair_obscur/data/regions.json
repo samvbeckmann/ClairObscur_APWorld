@@ -212,7 +212,6 @@
         "region_name": "Gestral Village",
         "level": 4,
         "locations": [
-            "Manor: From First Continent Sea - After library platforms",
             "Manor: From Gestral Village - In crawlspace",
             "Manor: From Gestral Village - In boxes",
             "Gestral Village: Steal from Victorifo",
@@ -230,9 +229,6 @@
         "region_name": "Flying Waters",
         "level": 3,
         "locations": [
-            "Manor: Dining Hall Puzzle",
-            "Manor: Through fake painting",
-            "Manor: Renoir's Atelier",
             "Flying Waters: Coral Cave - On raised platform",
             "Flying Waters: Entrance - Minefield item 2",
             "Flying Waters: Noco's Hut - Behind Manor door",
@@ -268,7 +264,7 @@
     },
     {
         "region_name": "Monoco's Station",
-        "level": 1,
+        "level": 9,
         "locations": [
             "Grandis Station: Monoco's Station - Back of station",
             "Grandis Station: Monoco's Station - Near Grandis Merchant"
@@ -558,6 +554,21 @@
             "Sirene: Mime",
             "Sirene: Tisseur",
             "Sirene: Sirene"
+        ]
+    },
+    {
+        "region_name": "Manor",
+        "level": 1,
+        "locations": [
+            "Manor: Dining Hall Puzzle",
+            "Manor: Through fake painting",
+            "Manor: Renoir's Atelier"
+        ]
+    },
+    {
+        "region_name": "WM: Colaro",
+        "level": 1,
+        "locations": [
         ]
     },
     {
@@ -872,6 +883,7 @@
         "region_name": "WM: South Sea",
         "level": 1,
         "locations": [
+            "Manor: From First Continent Sea - After library platforms",
             "World Map: First Continent - Beach outside The Meadows",
             "World Map: On the island with White Tree",
             "World Map: Island southwest of White Tree island",
