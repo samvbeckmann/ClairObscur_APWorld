@@ -87,6 +87,20 @@ class ExcludeEndlessTower(Choice):
     option_included = 2
     default = 0
 
+class GestralBeachRewards(Choice):
+    """
+    Determines how to handle the Gestral beach minigame rewards: the three Beach Volley difficulties, the three
+    Gestral Race medals, and finishing Climb Wall, Only Up and Wipeout (9 locations).
+    Excluded: Locations won't be added to the pool.
+    Filler: Locations will only contain filler items.
+    Included: All locations are included.
+    """
+    display_name = "Gestral Beach Rewards"
+    option_excluded = 0
+    option_filler = 1
+    option_included = 2
+    default = 0
+
 class EndlessTowerWarp(Toggle):
     """
     Adds a "Go to Endless Tower" button to the pause menu, usable from the start of the game.
@@ -456,6 +470,7 @@ class ClairObscurOptions(PerGameCommonOptions):
     shuffle_free_aim: ShuffleFreeAim
     exclude_endgame_locations: ExcludeEndgameLocations
     exclude_endless_tower: ExcludeEndlessTower
+    gestral_beach_rewards: GestralBeachRewards
     endless_tower_warp: EndlessTowerWarp
     exclude_superbosses: ExcludeSuperbosses
     gestral_shuffle: ShuffleLostGestrals

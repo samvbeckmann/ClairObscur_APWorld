@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 from BaseClasses import Location, Region, LocationProgressType
 from .const import BASE_OFFSET, LOCATION_OFFSET, EXCLUDED_SHOPS, MAX_SHOP_SLOT, SHOP_ID_BASE, SHOP_ID_RESERVED
 from .game_data import data, ClairObscurLocationData, ClairObscurShopData
-from .options import ExcludeSuperbosses, ExcludeEndlessTower, ExcludeEndgameLocations
+from .options import ExcludeSuperbosses, ExcludeEndlessTower, ExcludeEndgameLocations, GestralBeachRewards
 from ..generic.Rules import add_rule
 
 if TYPE_CHECKING:
@@ -101,6 +101,9 @@ def create_locations(world: "ClairObscurWorld", regions: dict[str, Region]) -> N
     if not world.options.gestral_shuffle:
         excluded_types.append("Lost Gestral")
 
+    if world.options.gestral_beach_rewards == GestralBeachRewards.option_excluded:
+        excluded_types.append("Gestral Beach")
+
     for region_name, region in regions.items():
         if region_name == "Menu": continue
         is_endless_tower = region_name.startswith("Endless Tower") and region_name != "Endless Tower Superbosses"
@@ -161,6 +164,10 @@ def create_locations(world: "ClairObscurWorld", regions: dict[str, Region]) -> N
                 location.progress_type = LocationProgressType.EXCLUDED
 
             if world.options.exclude_endless_tower == ExcludeEndlessTower.option_filler and is_endless_tower:
+                location.progress_type = LocationProgressType.EXCLUDED
+
+            if (world.options.gestral_beach_rewards == GestralBeachRewards.option_filler and
+                    location_data.type == "Gestral Beach"):
                 location.progress_type = LocationProgressType.EXCLUDED
 
             if (world.options.exclude_superbosses == ExcludeSuperbosses.option_filler and

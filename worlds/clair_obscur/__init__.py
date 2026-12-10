@@ -234,6 +234,7 @@ class ClairObscurWorld(World):
                 "goal", "goal_requirement",
                 "char_shuffle", "starting_char", "gestral_shuffle", "shuffle_free_aim",
                 "exclude_endgame_locations", "exclude_endless_tower", "exclude_superbosses",
+                "gestral_beach_rewards",
                 "endless_tower_warp",
 
                 # Chroma
