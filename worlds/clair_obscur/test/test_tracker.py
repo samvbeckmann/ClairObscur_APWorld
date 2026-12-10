@@ -16,8 +16,8 @@ REACHER = tracker.MAP_INDEX["Reacher"]
 CALIBRATION = {
     "Level_Reacher_Main_V2": [{"map": "Reacher", "matrix": [0.1, 0.0, 0.0, 0.1, 500, 300], "size": [1000, 800]}],
     "Level_WorldMap_Main_V2": [
-        {"map": "South Continent", "matrix": [0.01, 0.0, 0.0, 0.01, 0, 0], "size": [2000, 2000]},
-        {"map": "Middle Continent", "matrix": [0.01, 0.0, 0.0, 0.01, -1000, 0], "size": [2000, 2000]},
+        {"map": "Continent", "matrix": [0.01, 0.0, 0.0, 0.01, 0, 0], "size": [2000, 2000]},
+        {"map": "Spring Meadows", "matrix": [0.01, 0.0, 0.0, 0.01, -1000, 0], "size": [2000, 2000]},
     ],
 }
 
@@ -66,9 +66,9 @@ class TestPlayerIcon(unittest.TestCase):
 
     def test_a_level_on_several_maps_uses_the_shown_one(self):
         data = {"level": "Level_WorldMap_Main_V2", "x": 150000, "y": 50000, "z": 0}
-        south, middle = tracker.MAP_INDEX["South Continent"], tracker.MAP_INDEX["Middle Continent"]
-        self.assertEqual(tracker.location_icon_coords(south, data), (1500, 500, tracker.PLAYER_ICON))
-        self.assertEqual(tracker.location_icon_coords(middle, data), (500, 500, tracker.PLAYER_ICON))
+        first, second = tracker.MAP_INDEX["Continent"], tracker.MAP_INDEX["Spring Meadows"]
+        self.assertEqual(tracker.location_icon_coords(first, data), (1500, 500, tracker.PLAYER_ICON))
+        self.assertEqual(tracker.location_icon_coords(second, data), (500, 500, tracker.PLAYER_ICON))
 
     def test_the_icon_hides_for_uncalibrated_levels_and_bad_data(self):
         self.assertIsNone(tracker.location_icon_coords(REACHER, {"level": "Level_Unknown", "x": 0, "y": 0}))
@@ -126,19 +126,37 @@ class TestCalibrationFit(unittest.TestCase):
 
 
 class TestWorldMapFit(unittest.TestCase):
-    def test_continents_fit_from_anchors_and_derive_the_north(self):
-        anchors = [a for a in fit.CONTINENT_ANCHORS if a[0] == "Middle Continent"]
+    def test_the_continent_fits_from_its_anchors(self):
+        anchors = fit.CONTINENT_ANCHORS
         world = [(i * 10000.0, (i % 2) * 7000.0) for i in range(len(anchors))]
         pixels = _transform(world, 0.3, 0.01, (800, 900))
         spawn = {fit.WORLD_MAP: {"Level.SpawnPoint.WorldMap." + s: {"x": x, "y": y, "z": 0}
                                  for (_, s, _), (x, y) in zip(anchors, world)}}
-        named = {pin: ("Middle Continent", u, v) for (_, _, pin), (u, v) in zip(anchors, pixels)}
+        named = {pin: ("Continent", u, v) for (_, _, pin), (u, v) in zip(anchors, pixels)}
         entries = {e["map"]: e for e in fit.fit_world_map(spawn, named, {})}
-        self.assertLess(entries["Middle Continent"]["rms_px"], 0.1)
-        north, middle = entries["North Continent"]["matrix"], entries["Middle Continent"]["matrix"]
-        dx, dy = dict((m, o) for m, _, o in [(d[0], d[1], d[2]) for d in fit.DERIVED_MAPS])["North Continent"]
-        self.assertAlmostEqual(north[4], middle[4] + dx, places=3)
-        self.assertAlmostEqual(north[5], middle[5] + dy, places=3)
+        self.assertEqual(["Continent"], list(entries))
+        self.assertLess(entries["Continent"]["rms_px"], 0.1)
+        self.assertEqual(len(anchors), entries["Continent"]["points"])
+
+    def test_a_check_far_from_the_anchor_fit_is_left_out(self):
+        anchors = fit.CONTINENT_ANCHORS
+        world = [(i * 10000.0, (i % 2) * 7000.0) for i in range(len(anchors))]
+        pixels = _transform(world, 0.3, 0.01, (800, 900))
+        spawn = {fit.WORLD_MAP: {"Level.SpawnPoint.WorldMap." + s: {"x": x, "y": y, "z": 0}
+                                 for (_, s, _), (x, y) in zip(anchors, world)}}
+        named = {pin: ("Continent", u, v) for (_, _, pin), (u, v) in zip(anchors, pixels)}
+        stray = ("Continent", (5000.0, 3000.0), (4000.0, 4000.0))
+        entries = {e["map"]: e for e in fit.fit_world_map(spawn, named, {}, [stray])}
+        self.assertEqual(len(anchors), entries["Continent"]["points"])
+        self.assertLess(entries["Continent"]["rms_px"], 0.1)
+
+    def test_checks_pinned_on_the_continent_do_not_calibrate_a_level(self):
+        world = [(0, 0), (10000, 0), (0, 8000)]
+        pixels = _transform(world, 0.4, 0.02, (300, 200))
+        checks = {"Level_Beach": {str(100 + i): {"x": x, "y": y, "z": 0} for i, (x, y) in enumerate(world)}}
+        mapping = {str(100 + i): f"Beach/Check {i}" for i in range(len(world))}
+        pins = {f"Beach/Check {i}": ("Continent", u, v) for i, (u, v) in enumerate(pixels)}
+        self.assertNotIn("Level_Beach", fit.fit_levels({}, pins, {}, None, checks, mapping))
 
 
 class TestCheckPositions(unittest.TestCase):

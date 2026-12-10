@@ -14,7 +14,7 @@ points, so maps with few flags can be calibrated too. Points far off the fit (a 
 are dropped.
 
 The output defaults to ../data/ut_map_calibration.json. Levels already calibrated are kept unless refitted.
-Each level maps to a list of maps it's drawn on (the world map is on all three continent maps).
+Each level maps to a list of maps it's drawn on.
 """
 import glob
 import json
@@ -29,23 +29,24 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # The world map has no flags. Its entrance spawn points are paired with the continent pins that sit just
 # outside each entrance instead: (map, spawn point short name, pin location name)
 WORLD_MAP = "Level_WorldMap_Main_V2"
+# Only the world map is drawn on it: checks pinned there but sent from inside a level (the Gestral beaches)
+# say nothing about that level's own coordinates
+CONTINENT_MAP = "Continent"
 CONTINENT_ANCHORS = [
-    ("South Continent", "AbbestCaveEntry", "First Continent - Outside Abbest Cave"),
-    ("South Continent", "SpringMeadowsEntry", "First Continent - Just outside Spring Meadows"),
-    ("South Continent", "GestralVillageEntry", "First Continent - Outside Gestral Village"),
-    ("South Continent", "SmallBourgeon", "First Continent - Just outside The Small Bourgeon"),
-    ("South Continent", "GestralBeach_1", "First Continent - Outside first Gestral Beach"),
-    ("South Continent", "GestralTreeCityEntry", "First Continent - Outside Ancient Gestral City"),
-    ("South Continent", "YellowForestEntry", "First Continent - Paint spike outside Yellow Harvest"),
-    ("South Continent", "StonewaveCliffsCaveEntry", "First Continent Sea - Paint spike outside Stone Wave Cliffs Cave"),
-    ("Middle Continent", "OldLumiereEntry", "Second Continent - Outside Old Lumiere"),
-    ("Middle Continent", "CarrouselEntrance", "Second Continent - Outside The Carousel"),
-    ("Middle Continent", "SacredRiverEntry", "Second Continent - Outside Sacred River"),
-    ("Middle Continent", "ForgottenBattlefieldExit", "West of Forgotten Battlefield exit"),
-    ("Middle Continent", "CoastalCaveEntry", "Second Continent - Ruined wall near Coastal Cave"),
+    (CONTINENT_MAP, "AbbestCaveEntry", "First Continent - Outside Abbest Cave"),
+    (CONTINENT_MAP, "SpringMeadowsEntry", "First Continent - Just outside Spring Meadows"),
+    (CONTINENT_MAP, "GestralVillageEntry", "First Continent - Outside Gestral Village"),
+    (CONTINENT_MAP, "SmallBourgeon", "First Continent - Just outside The Small Bourgeon"),
+    (CONTINENT_MAP, "GestralBeach_1", "First Continent - Outside first Gestral Beach"),
+    (CONTINENT_MAP, "GestralTreeCityEntry", "First Continent - Outside Ancient Gestral City"),
+    (CONTINENT_MAP, "YellowForestEntry", "First Continent - Paint spike outside Yellow Harvest"),
+    (CONTINENT_MAP, "StonewaveCliffsCaveEntry", "First Continent Sea - Paint spike outside Stone Wave Cliffs Cave"),
+    (CONTINENT_MAP, "OldLumiereEntry", "Second Continent - Outside Old Lumiere"),
+    (CONTINENT_MAP, "CarrouselEntrance", "Second Continent - Outside The Carousel"),
+    (CONTINENT_MAP, "SacredRiverEntry", "Second Continent - Outside Sacred River"),
+    (CONTINENT_MAP, "ForgottenBattlefieldExit", "West of Forgotten Battlefield exit"),
+    (CONTINENT_MAP, "CoastalCaveEntry", "Second Continent - Ruined wall near Coastal Cave"),
 ]
-# Maps cut from the same artwork as another, at a pixel offset (found by matching the overlapping parts)
-DERIVED_MAPS = [("North Continent", "Middle Continent", (-180, 2228))]
 DEFAULT_OUTPUT = os.path.join(HERE, "..", "data", "ut_map_calibration.json")
 
 
@@ -163,6 +164,12 @@ def entry(map_name, matrix, points, rms, sizes):
     return e
 
 
+def agrees_with(anchors: list, world, pixel, floor_px=80.0) -> bool:
+    """Whether a check lands near where the anchors alone put it: a few recorded checks are far off"""
+    matrix, rms = best_fit([w for w, _ in anchors], [p for _, p in anchors])
+    return matrix is not None and math.dist(apply(matrix, *world), pixel) <= max(floor_px, 3 * rms)
+
+
 def fit_world_map(spawn_points: dict, named_pins: dict, sizes: dict, extra: list | None = None) -> list:
     points = spawn_points.get(WORLD_MAP, {})
     by_map: dict[str, list] = defaultdict(list)
@@ -172,6 +179,9 @@ def fit_world_map(spawn_points: dict, named_pins: dict, sizes: dict, extra: list
         if pos and pin and pin[0] == map_name:
             by_map[map_name].append(((pos["x"], pos["y"]), (pin[1], pin[2])))
     for map_name, world, pixel in extra or []:  # checks made on the world map
+        anchors = by_map.get(map_name, [])
+        if len(anchors) >= 2 and not agrees_with(anchors, world, pixel):
+            continue
         by_map[map_name].append((world, pixel))
     entries = {}
     for map_name, pairs in by_map.items():
@@ -180,13 +190,6 @@ def fit_world_map(spawn_points: dict, named_pins: dict, sizes: dict, extra: list
         matrix, rms, used = robust_fit([w for w, _ in pairs], [p for _, p in pairs])
         entries[map_name] = entry(map_name, matrix, used, rms, sizes)
         print(f"{WORLD_MAP:42s} -> {map_name:24s} {used} points, rms {rms:6.1f}px")
-    for map_name, base, (dx, dy) in DERIVED_MAPS:
-        if base in entries:
-            a, b, c, d, tx, ty = entries[base]["matrix"]
-            derived = entry(map_name, [a, b, c, d, tx + dx, ty + dy], entries[base]["points"], entries[base]["rms_px"], sizes)
-            derived["derived_from"] = base
-            entries[map_name] = derived
-            print(f"{WORLD_MAP:42s} -> {map_name:24s} from {base} offset ({dx}, {dy})")
     return list(entries.values())
 
 
@@ -242,6 +245,9 @@ def fit_levels(spawn_points: dict, pins: dict, flags: dict, sizes: dict | None =
     for level, found in sorted(pairs.items()):
         if level == WORLD_MAP:
             continue
+        found = [f for f in found if f[0] != CONTINENT_MAP]
+        if not found:
+            continue
         counts = defaultdict(int)
         for m, _, _ in found:
             counts[m] += 1
@@ -251,6 +257,9 @@ def fit_levels(spawn_points: dict, pins: dict, flags: dict, sizes: dict | None =
             print(f"skip {level}: only {len(found)} reference point")
             continue
         matrix, rms, used = robust_fit([w for _, w, _ in found], [p for _, _, p in found])
+        if matrix is None:
+            print(f"skip {level}: its reference points are all in one place")
+            continue
         result[level] = [entry(map_name, matrix, used, rms, sizes)]
         dropped = f", {len(found) - used} dropped" if used < len(found) else ""
         print(f"{level:42s} -> {map_name:24s} {used} points{dropped}, rms {rms:6.1f}px")
