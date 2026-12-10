@@ -313,3 +313,39 @@ class TestDeluxeCosmeticsNeedCosmeticShuffle(CosmeticAssertions, ClairObscurTest
 
     def test_no_cosmetic_in_the_pool(self) -> None:
         self.assertEqual([], self.pooled_cosmetics())
+
+
+def beach_locations(test: ClairObscurTestBase) -> list:
+    return [location for location in test.multiworld.get_locations(test.player)
+            if data.locations.get(location.name) and data.locations[location.name].type == "Gestral Beach"]
+
+
+class TestGestralBeachRewardsExcluded(PoolAssertions, ClairObscurTestBase):
+    options = {"gestral_beach_rewards": "excluded"}
+
+    def test_no_beach_location(self) -> None:
+        self.assertEqual([], beach_locations(self))
+
+
+class TestGestralBeachRewardsFiller(PoolAssertions, ClairObscurTestBase):
+    options = {"gestral_beach_rewards": "filler"}
+
+    def test_nine_beach_locations_marked_excluded(self) -> None:
+        from BaseClasses import LocationProgressType
+        locations = beach_locations(self)
+        self.assertEqual(9, len(locations))
+        for location in locations:
+            with self.subTest(location=location.name):
+                self.assertEqual(LocationProgressType.EXCLUDED, location.progress_type)
+
+
+class TestGestralBeachRewardsIncluded(PoolAssertions, ClairObscurTestBase):
+    options = {"gestral_beach_rewards": "included"}
+
+    def test_nine_beach_locations_can_hold_anything(self) -> None:
+        from BaseClasses import LocationProgressType
+        locations = beach_locations(self)
+        self.assertEqual(9, len(locations))
+        for location in locations:
+            with self.subTest(location=location.name):
+                self.assertEqual(LocationProgressType.DEFAULT, location.progress_type)
