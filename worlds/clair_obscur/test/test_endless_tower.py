@@ -1,0 +1,55 @@
+import re
+
+from . import ClairObscurTestBase
+from ..const import TOWER_REGION
+from ..game_data import data
+
+TOWER_OPTIONS = {"exclude_endless_tower": "included", "exclude_superbosses": "included", "goal": "simon",
+                 "exclude_endgame_locations": "included"}
+
+
+def stage_level(location_name: str) -> int:
+    """The gear level each tower check needed when every stage was its own region"""
+    stage = re.match(r"Endless Tower: Stage (\d+)-\d", location_name)
+    if stage:
+        return 20 + int(stage.group(1))
+    if data.locations[location_name].type == "Superboss":
+        return 33
+    return 21
+
+
+class TestEndlessTowerRegion(ClairObscurTestBase):
+    options = TOWER_OPTIONS
+
+    def test_every_tower_check_is_in_one_region(self) -> None:
+        tower = [name for name in data.locations if name.startswith("Endless Tower: ")]
+        self.assertEqual(38, len(tower))
+        self.assertEqual(sorted(tower), sorted(data.regions[TOWER_REGION].locations))
+        self.assertEqual([TOWER_REGION], [name for name in data.regions if name.startswith("Endless Tower")])
+
+    def test_each_check_needs_its_stage_gear_level(self) -> None:
+        for name in data.regions[TOWER_REGION].locations:
+            needed = self.world.upgrades_needed(stage_level(name))
+            with self.subTest(location=name, upgrades=needed):
+                if needed > 0:
+                    state = self.empty_state()
+                    self.collect_all_but_upgrades(state)
+                    self.collect_upgrades(needed - 1, needed - 1, state)
+                    self.assertFalse(state.can_reach_location(name, self.player), "reachable a level early")
+                state = self.empty_state()
+                self.collect_all_but_upgrades(state)
+                self.collect_upgrades(needed, needed, state)
+                self.assertTrue(state.can_reach_location(name, self.player), "not reachable at its level")
+
+
+class TestPaintedLoveGoal(ClairObscurTestBase):
+    options = {**TOWER_OPTIONS, "goal": "painted_love"}
+
+    def test_the_goal_needs_stage_eleven_gear(self) -> None:
+        needed = self.world.upgrades_needed(31)
+        state = self.empty_state()
+        self.collect_all_but_upgrades(state)
+        self.collect_upgrades(needed - 1, needed - 1, state)
+        self.assertFalse(self.multiworld.completion_condition[self.player](state))
+        self.collect_upgrades(1, 1, state)
+        self.assertTrue(self.multiworld.completion_condition[self.player](state))

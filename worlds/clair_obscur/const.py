@@ -17,14 +17,24 @@ SHOP_ID_RESERVED = MAX_SHOP_SLOT * 2 + 1
 # Noco : can disappear after finishing FW
 EXCLUDED_SHOPS = frozenset({"Noco"})
 
+# The Endless Tower is one region; each check in it has its own gear level
+TOWER_REGION = "Endless Tower"
+# The way in from the world map. The Endless Tower Warp skips it, but not for the superbosses
+TOWER_SKY_ENTRANCE = "WM: Sky -> Endless Tower"
+
 # goal name -> region that has to be reachable to win
 GOAL_REGIONS = {
     "paintress": "The Monolith",
     "curator": "Lumiere",
-    "painted_love": "Endless Tower Stage 11",
+    "painted_love": TOWER_REGION,
     "simon": "Renoir's Drafts",
     "clea": "Flying Manor",
     "osquio": "Verso's Drafts"
+}
+
+# Goals inside a region that also need a gear level: Painted Love is fought on the tower's stage 11
+GOAL_LEVELS = {
+    "painted_love": 31,
 }
 
 # A goal that stops before the endgame caps what gear level the pool can hold

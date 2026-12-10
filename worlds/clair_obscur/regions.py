@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
 
 from BaseClasses import Region
+from .const import TOWER_REGION
 from .game_data import data
 from ..generic.Rules import add_rule
 
@@ -45,7 +46,7 @@ def connect_regions(world: "ClairObscurWorld"):
     #Endless Tower warp: the pause menu button reaches the tower from anywhere, still gated by gear level
     if world.options.endless_tower_warp:
         menu = world.multiworld.get_region("Menu", player)
-        tower = world.multiworld.get_region("Endless Tower", player)
+        tower = world.multiworld.get_region(TOWER_REGION, player)
         warp = menu.connect(tower, "Endless Tower Warp")
         lvl = data.regions[tower.name].pictos_level
         if lvl > 1 and world.upgrades_needed(lvl) > 0:

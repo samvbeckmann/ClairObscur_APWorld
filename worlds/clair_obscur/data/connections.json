@@ -365,69 +365,11 @@
   },
   {
     "from": "WM: Sky",
-    "to": "Endless Tower Superbosses",
-    "condition": {
-      "Painted Power": 1,
-      "Area - Endless Tower": 1
-    }
-  },
-  {
-    "from": "WM: Sky",
     "to": "Endless Tower",
     "condition": {
       "Painted Power": 1,
       "Area - Endless Tower": 1
     }
-  },
-  {
-    "from": "Endless Tower",
-    "to": "Endless Tower Stage 2",
-    "condition": {}
-  },
-  {
-    "from": "Endless Tower Stage 2",
-    "to": "Endless Tower Stage 3",
-    "condition": {}
-  },
-  {
-    "from": "Endless Tower Stage 3",
-    "to": "Endless Tower Stage 4",
-    "condition": {}
-  },
-  {
-    "from": "Endless Tower Stage 4",
-    "to": "Endless Tower Stage 5",
-    "condition": {}
-  },
-  {
-    "from": "Endless Tower Stage 5",
-    "to": "Endless Tower Stage 6",
-    "condition": {}
-  },
-  {
-    "from": "Endless Tower Stage 6",
-    "to": "Endless Tower Stage 7",
-    "condition": {}
-  },
-  {
-    "from": "Endless Tower Stage 7",
-    "to": "Endless Tower Stage 8",
-    "condition": {}
-  },
-  {
-    "from": "Endless Tower Stage 8",
-    "to": "Endless Tower Stage 9",
-    "condition": {}
-  },
-  {
-    "from": "Endless Tower Stage 9",
-    "to": "Endless Tower Stage 10",
-    "condition": {}
-  },
-  {
-    "from": "Endless Tower Stage 10",
-    "to": "Endless Tower Stage 11",
-    "condition": {}
   },
   {
     "from": "WM: Sky",
