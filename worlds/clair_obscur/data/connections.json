@@ -118,15 +118,13 @@
     "from": "WM: North Sea",
     "to": "The Monolith",
     "condition": {
-      "Barrier Breaker": 1,
       "Area - The Monolith": 1
     }
   },
   {
-    "from": "The Monolith",
+    "from": "WM: Sky",
     "to": "Lumiere",
     "condition": {
-      "Progressive Rock": 4,
       "Painted Power": 1,
       "Area - Lumiere" : 1
     }
@@ -189,7 +187,7 @@
     }
   },
   {
-    "from": "WM: Sky",
+    "from": "WM: South Sea",
     "to": "Dark Shores",
     "condition": {
       "Painted Power": 1
@@ -211,7 +209,7 @@
     }
   },
   {
-    "from": "WM: Sky",
+    "from": "WM: Second Continent NE",
     "to": "Frozen Hearts",
     "condition": {
       "Painted Power": 1,
@@ -443,5 +441,13 @@
     "from": "The Monolith",
     "to": "Esquie's Nest or Monolith",
     "condition": {}
-  }
+  },
+  {"from": "Flying Waters", "to": "Manor", "condition": {}},
+  {"from": "WM: South Sea", "to": "Manor", "condition": {}},
+  {"from": "Gestral Village", "to": "Manor", "condition": {}},
+  {"from": "Old Lumiere", "to": "Manor", "condition": {}},
+  {"from": "Stone Wave Cliffs", "to": "Manor", "condition": {}},
+  {"from": "Frozen Hearts", "to": "Manor", "condition": {}},
+  {"from": "WM: South Sea", "to": "WM: Colaro", "condition": {}},
+  {"from": "Stone Wave Cliffs", "to": "WM: Colaro", "condition": {}}
 ]

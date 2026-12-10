@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 from BaseClasses import Region
 from .const import TOWER_REGION
 from .game_data import data
+from .tracker import item_rule
 from ..generic.Rules import add_rule
 
 if TYPE_CHECKING:
@@ -34,9 +35,8 @@ def connect_regions(world: "ClairObscurWorld"):
 
         #Connection condition: usually area item or rock count, but sometimes barrier breaker or painted power
         if connection.condition:
-            for cond in connection.condition.keys():
-                amount = connection.condition[cond]
-                add_rule(entrance, lambda state, con = cond, pl = player, am=amount: state.has(con, pl, am))
+            for cond, amount in connection.condition.items():
+                add_rule(entrance, item_rule(cond, amount, player))
 
         #Gear level condition: enough Progressive Weapon and Pictos Upgrades for the area level
         lvl = data.regions[destination.name].pictos_level

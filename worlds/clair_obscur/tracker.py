@@ -22,6 +22,18 @@ POSITION_KEY = "{player}-coe33-position"
 CURRENT_LOCATION_KEY = "{player}-coe33-currentLocation"
 # Universal Tracker's glitched-logic item: being under-levelled for an area shows its checks as sequence breaks
 SEQUENCE_BREAK = "Sequence Break"
+
+# Items that are in logic but never physically required: without them a check is a sequence break
+SOFT_ITEMS = frozenset({"Painted Power"})
+
+
+def item_rule(item: str, amount: int, player: int):
+    """
+    Access rule for needing `amount` of `item`. A soft item can be stood in for by the Sequence Break item
+    """
+    if item in SOFT_ITEMS:
+        return lambda state: state.has(item, player, amount) or state.has(SEQUENCE_BREAK, player)
+    return lambda state: state.has(item, player, amount)
 PLAYER_ICON = "images/items/maelle.png"
 
 # The order of the PopTracker pack's maps/maps.json: UT tabs by index

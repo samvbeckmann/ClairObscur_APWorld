@@ -382,3 +382,62 @@ class TestCratesBeforeFlyingWaters(ClairObscurTestBase):
     def test_reachable_with_nothing(self) -> None:
         self.assertTrue(self.empty_state().can_reach_location(
             "World Map: First Continent - In crates before Flying Waters", self.player))
+
+
+class TestComparedWithPack(ClairObscurTestBase):
+    """Decisions from comparing every check with the PopTracker pack"""
+    options = {"goal": "simon", "exclude_endgame_locations": "included", "shopsanity": True,
+               "area_logic": "no_logic", "char_shuffle": False}
+
+    def state_without(self, *names: str, rocks: int = 5) -> CollectionState:
+        state = self.empty_state()
+        for item in self.multiworld.get_items():
+            if item.name == "Progressive Rock":
+                if rocks > 0:
+                    state.collect(item)
+                    rocks -= 1
+            elif item.name not in names:
+                state.collect(item)
+        return state
+
+    def reaches(self, state: CollectionState, location: str) -> bool:
+        return state.can_reach_location(location, self.player)
+
+    def test_monolith_needs_no_barrier_breaker(self) -> None:
+        self.assertTrue(self.reaches(self.state_without("Barrier Breaker", rocks=3),
+                                     "Monolith: Tainted Battlefield - After Expedition Flag"))
+
+    def test_lumiere_needs_flight_and_its_ticket_only(self) -> None:
+        location = "Lumiere (Act 3): Central Plaza - Near fountain"
+        self.assertTrue(self.reaches(self.state_without("Area - The Monolith", rocks=4), location))
+        self.assertFalse(self.reaches(self.state_without(rocks=3), location))
+        self.assertFalse(self.reaches(self.state_without("Area - Lumiere"), location))
+
+    def test_dark_shores_by_swimming(self) -> None:
+        self.assertTrue(self.reaches(self.state_without(rocks=2), "Dark Shores: Behind two Nevrons"))
+
+    def test_painted_power_is_a_sequence_break(self) -> None:
+        location = "Dark Shores: Behind two Nevrons"
+        state = self.state_without("Painted Power")
+        self.assertFalse(self.reaches(state, location))
+        state.collect(self.world.create_item(SEQUENCE_BREAK), True)
+        self.assertTrue(self.reaches(state, location))
+
+    def test_manor_by_swimming(self) -> None:
+        self.assertTrue(self.reaches(self.state_without("Area - Flying Waters", rocks=2), "Manor: Dining Hall Puzzle"))
+
+    def test_colaro_through_stone_wave_cliffs(self) -> None:
+        from ..locations import shop_location_name
+        colaro = shop_location_name(data.shops["Colaro"], "Item 1")
+        self.assertEqual("Merchant (WM: South Sea): Colaro - Item 1", colaro)
+        self.assertTrue(self.reaches(self.state_without(rocks=1), colaro))
+
+    def test_rubiju_needs_flight(self) -> None:
+        from ..locations import shop_location_name
+        rubiju = shop_location_name(data.shops["Rubiju"], "Item 1")
+        self.assertFalse(self.reaches(self.state_without(rocks=3), rubiju))
+        self.assertTrue(self.reaches(self.state_without(rocks=4), rubiju))
+
+    def test_monocos_station_is_level_9(self) -> None:
+        self.assertEqual(9, data.regions["Monoco's Station"].pictos_level)
+        self.assertEqual(8, data.shops["White Bruler"].pictos_level)
