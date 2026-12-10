@@ -234,6 +234,9 @@ class ClairObscurWorld(World):
                 # Consumables
                 "shared_lumina",
 
+                # Traps
+                "gold_tax_percent",
+
                 # Cosmetics
                 "cosmetic_shuffle", "deluxe_edition_cosmetics", "randomize_starting_looks",
 

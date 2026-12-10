@@ -220,3 +220,15 @@ class TestSharedLuminaSlotData(SlotDataAssertions, ClairObscurTestBase):
 class TestSharedLuminaDefaultOff(SlotDataAssertions, ClairObscurTestBase):
     def test_shared_lumina_is_off_by_default(self) -> None:
         self.assertEqual(0, self.build_slot_data()["options"]["shared_lumina"])
+
+
+class TestGoldTaxPercentSlotData(SlotDataAssertions, ClairObscurTestBase):
+    options = {"gold_tax_percent": 35}
+
+    def test_gold_tax_percent_is_forwarded(self) -> None:
+        self.assertEqual(35, self.build_slot_data()["options"]["gold_tax_percent"])
+
+
+class TestGoldTaxPercentDefault(SlotDataAssertions, ClairObscurTestBase):
+    def test_gold_tax_percent_defaults_to_20(self) -> None:
+        self.assertEqual(20, self.build_slot_data()["options"]["gold_tax_percent"])
