@@ -623,6 +623,7 @@
     {
         "region_name": "Isle of the Eyes",
         "level": 22,
+        "gear_per_check": true,
         "locations": [
             "Isle of the Eyes: Item 1",
             "Isle of the Eyes: Chromatic Boucheclier",

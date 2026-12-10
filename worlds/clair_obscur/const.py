@@ -18,6 +18,9 @@ SHOP_ID_RESERVED = MAX_SHOP_SLOT * 2 + 1
 EXCLUDED_SHOPS = frozenset({"Noco"})
 
 # The Endless Tower is one region; each check in it has its own gear level
+# Every check here only ever gets filler: the canvases need five characters, which logic can't promise early
+FILLER_ONLY_REGIONS = frozenset({"The Chosen Path"})
+
 TOWER_REGION = "Endless Tower"
 # The way in from the world map. The Endless Tower Warp skips it, but not for the superbosses
 TOWER_SKY_ENTRANCE = "WM: Sky -> Endless Tower"

@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 
 from BaseClasses import Location, Region, LocationProgressType
 from .const import BASE_OFFSET, LOCATION_OFFSET, EXCLUDED_SHOPS, MAX_SHOP_SLOT, SHOP_ID_BASE, SHOP_ID_RESERVED, \
-    TOWER_REGION, TOWER_SKY_ENTRANCE
+    TOWER_REGION, TOWER_SKY_ENTRANCE, FILLER_ONLY_REGIONS
 from .tracker import item_rule
 from .game_data import data, ClairObscurLocationData, ClairObscurShopData
 from .options import ExcludeSuperbosses, ExcludeEndlessTower, ExcludeEndgameLocations, GestralBeachRewards
@@ -72,6 +72,8 @@ def create_shop_locations(world: "ClairObscurWorld", region: Region, shop: Clair
 
     if shop.has_fight:
         fight = create_shop_location(world, region, shop, "Fight")
+        for cond, amount in shop.fight_condition.items():
+            add_rule(fight, item_rule(cond, amount, world.player))
         if not world.options.fighting_merchant:
             # Vanilla behaviour, beating him just unlocks his extra stock (through AP)
             fight.place_locked_item(world.create_item(shop.unlock_item))
@@ -180,6 +182,9 @@ def create_locations(world: "ClairObscurWorld", regions: dict[str, Region]) -> N
 
             if (world.options.exclude_superbosses == ExcludeSuperbosses.option_filler and
                     location_data.type == "Superboss"):
+                location.progress_type = LocationProgressType.EXCLUDED
+
+            if region_name in FILLER_ONLY_REGIONS:
                 location.progress_type = LocationProgressType.EXCLUDED
 
             if location_name in unconfirmed_location_names:
