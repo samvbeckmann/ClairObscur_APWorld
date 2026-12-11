@@ -155,6 +155,13 @@ class RandomizeStartingLooks(Toggle):
     """
     display_name = "Randomize Starting Looks"
 
+class ShuffleMonocoFeet(Toggle):
+    """
+    Shuffles the 44 enemy feet that teach Monoco his skills into the item pool, in place of filler.
+    Enemies no longer drop them: Monoco learns a skill when its foot is received.
+    """
+    display_name = "Shuffle Monoco's Feet"
+
 class ShuffleFreeAim(Toggle):
     """
     Shuffles the ability to shoot outside of battle into the pool.
@@ -474,6 +481,7 @@ class ClairObscurOptions(PerGameCommonOptions):
     endless_tower_warp: EndlessTowerWarp
     exclude_superbosses: ExcludeSuperbosses
     gestral_shuffle: ShuffleLostGestrals
+    shuffle_monoco_feet: ShuffleMonocoFeet
     cosmetic_shuffle: CosmeticShuffle
     deluxe_edition_cosmetics: DeluxeEditionCosmetics
     randomize_starting_looks: RandomizeStartingLooks
