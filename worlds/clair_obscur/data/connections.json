@@ -183,6 +183,7 @@
     "from": "WM: Sky",
     "to": "Crimson Forest",
     "condition": {
+      "Painted Power": 1,
       "Area - Crimson Forest": 1
     }
   },
