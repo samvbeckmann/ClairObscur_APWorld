@@ -105,8 +105,9 @@ class ClairObscurWorld(World):
     # Universal Tracker collects this in a second pass to show sequence breaks. It is never in the pool,
     # so generation never relies on it
     glitches_item_name = tracker.SEQUENCE_BREAK
-    # Universal Tracker regenerates the world from the seed's slot data, not from a yaml
-    ut_can_gen_without_yaml = True
+    # Universal Tracker regenerates the world from the player's yaml, passing it the seed's slot data through
+    # interpret_slot_data. Don't set ut_can_gen_without_yaml: UT would then use an empty yaml, and every option a
+    # seed's slot data doesn't have (area logic on older seeds) would be its default instead of the player's
 
     @staticmethod
     def interpret_slot_data(slot_data: dict[str, Any]) -> dict[str, Any]:

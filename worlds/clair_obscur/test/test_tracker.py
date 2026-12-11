@@ -235,3 +235,7 @@ class TestTrackerRegeneration(ClairObscurTestBase):
                          {loc.name for loc in tracker.get_locations(self.player)})
         self.assertEqual(self.world.shop_sizes, tracker_world.shop_sizes)
         self.assertEqual(self.world.upgrade_levels, tracker_world.upgrade_levels)
+
+    def test_tracker_reads_the_players_yaml(self) -> None:
+        # Without a yaml, options older seeds don't record would silently be defaults
+        self.assertFalse(getattr(ClairObscurWorld, "ut_can_gen_without_yaml", False))
