@@ -178,6 +178,18 @@ class TestCharacterRules(ClairObscurTestBase):
                 self.collect_by_name(chars[:needed - 2])
                 self.assertFalse(entrance.access_rule(state))
 
+    def test_a_small_party_crossing_is_a_sequence_break(self) -> None:
+        # The party size only paces the fill: Universal Tracker's Sequence Break item stands in for it
+        state = self.empty_state()
+        self.collect_all_but(["Maelle", "Lune", "Verso", "Sciel"], state)  # Gustave and Monoco only
+        for entrance_name in ["WM: First Continent South -> WM: South Sea", "WM: South Sea -> WM: North Sea"]:
+            with self.subTest(entrance=entrance_name):
+                entrance = self.multiworld.get_entrance(entrance_name, self.player)
+                self.assertFalse(entrance.access_rule(state))
+                broken = state.copy()
+                broken.collect(self.world.create_item(SEQUENCE_BREAK), True)
+                self.assertTrue(entrance.access_rule(broken))
+
 
 class TestAreaLogicNormal(ClairObscurTestBase):
     options = {"area_logic": "normal", "goal": "simon", "exclude_endgame_locations": "included"}
@@ -188,6 +200,12 @@ class TestAreaLogicNormal(ClairObscurTestBase):
                      "Area - Yellow Harvest", "Area - Stone Wave Cliffs"]:
             with self.subTest(without=area):
                 self.assertFalse(entrance.access_rule(self.state_without(area)))
+
+    def test_missing_area_tickets_are_a_sequence_break(self) -> None:
+        entrance = self.multiworld.get_entrance("WM: First Continent South -> WM: South Sea", self.player)
+        broken = self.state_without("Area - Flying Waters")
+        broken.collect(self.world.create_item(SEQUENCE_BREAK), True)
+        self.assertTrue(entrance.access_rule(broken))
 
 
 class TestAreaLogicHardIsLooser(ClairObscurTestBase):

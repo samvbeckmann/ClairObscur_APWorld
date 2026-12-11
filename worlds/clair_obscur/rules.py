@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING
 
 from .const import GOAL_REGIONS, GOAL_LEVELS
 from .options import GoalRequirement
+from .tracker import SEQUENCE_BREAK
 from ..generic.Rules import add_rule
 
 if TYPE_CHECKING:
@@ -33,26 +34,31 @@ def set_rules(world: "ClairObscurWorld") -> None:
     #   % of area tickets based on settings, character reqs
     #   area tickets need to be in distinct groups for major areas in each section of the game; giving the player
     #   Flying Manor won't ensure they have the level range to do Visages for instance
+    #   These pace the fill rather than block the game: the crossings can be made without them, so in
+    #   Universal Tracker the Sequence Break item stands in for them (routes past them show as sequence breaks)
+    def pacing_rule(entrance, rule):
+        add_rule(entrance, lambda state: rule(state) or state.has(SEQUENCE_BREAK, player))
+
     if world.options.area_logic > 0:
-        add_rule(major_connection_1, lambda state: state.has_from_list([
+        pacing_rule(major_connection_1, lambda state: state.has_from_list([
             "Area - Flying Waters",
             "Area - Ancient Sanctuary",
             "Area - Yellow Harvest",
             "Area - Stone Wave Cliffs"
         ], player, 4 // world.options.area_logic))
-        add_rule(major_connection_2, lambda state: state.has_from_list([
+        pacing_rule(major_connection_2, lambda state: state.has_from_list([
             "Area - Forgotten Battlefield",
             "Area - Old Lumiere"
         ], player, 2 // world.options.area_logic))
         for conn in major_connections_3:
-            add_rule(conn, lambda state: state.has_from_list([
+            pacing_rule(conn, lambda state: state.has_from_list([
                 "Area - Visages",
                 "Area - Sirene"
             ], player, 2 // world.options.area_logic))
 
     if world.options.char_shuffle:
-        add_rule(major_connection_1, lambda state: state.has_group("Character", player, 3))
-        add_rule(major_connection_2, lambda state: state.has_group("Character", player, 4))
+        pacing_rule(major_connection_1, lambda state: state.has_group("Character", player, 3))
+        pacing_rule(major_connection_2, lambda state: state.has_group("Character", player, 4))
 
     if not world.options.gestral_shuffle:
         # Reward N needs N lost gestrals found: count them by the world map areas you can reach
