@@ -272,7 +272,7 @@ class ClairObscurWorld(World):
         slot_data: dict[str, Any] = {
             "options": self.options.as_dict(
                 "goal", "goal_requirement",
-                "char_shuffle", "starting_char", "gestral_shuffle", "shuffle_free_aim", "shuffle_monoco_feet",
+                "char_shuffle", "starting_char", "gestral_shuffle", "shuffle_free_aim", "shuffle_monoco_feet", "journal_locations",
                 # Only Universal Tracker reads these: they shape locations and logic
                 "area_logic", "fighting_merchant", "progressive_upgrade_count",
                 "max_equip_level", "custom_max_equip_level",

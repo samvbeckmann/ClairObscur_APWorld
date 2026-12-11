@@ -15,6 +15,7 @@ class TestDataDrivenConditions(ClairObscurTestBase):
         "exclude_superbosses": "included",
         "gestral_shuffle": True,
         "shuffle_free_aim": True,
+        "journal_locations": True,
         "shopsanity": False,
     }
 

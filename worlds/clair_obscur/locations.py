@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 
 from BaseClasses import Location, Region, LocationProgressType
 from .const import BASE_OFFSET, LOCATION_OFFSET, EXCLUDED_SHOPS, MAX_SHOP_SLOT, SHOP_ID_BASE, SHOP_ID_RESERVED, \
-    TOWER_REGION, TOWER_SKY_ENTRANCE, FILLER_ONLY_REGIONS
+    TOWER_REGION, TOWER_SKY_ENTRANCE, FILLER_ONLY_REGIONS, FILLER_ONLY_JOURNALS
 from .tracker import item_rule
 from .game_data import data, ClairObscurLocationData, ClairObscurShopData
 from .options import ExcludeSuperbosses, ExcludeEndlessTower, ExcludeEndgameLocations, GestralBeachRewards
@@ -112,6 +112,9 @@ def create_locations(world: "ClairObscurWorld", regions: dict[str, Region]) -> N
     if world.options.gestral_beach_rewards == GestralBeachRewards.option_excluded:
         excluded_types.append("Gestral Beach")
 
+    if not world.options.journal_locations:
+        excluded_types.append("Journal")
+
     for region_name, region in regions.items():
         if region_name == "Menu": continue
         region_data = data.regions[region_name]
@@ -184,7 +187,7 @@ def create_locations(world: "ClairObscurWorld", regions: dict[str, Region]) -> N
                     location_data.type == "Superboss"):
                 location.progress_type = LocationProgressType.EXCLUDED
 
-            if region_name in FILLER_ONLY_REGIONS:
+            if region_name in FILLER_ONLY_REGIONS or location_name in FILLER_ONLY_JOURNALS:
                 location.progress_type = LocationProgressType.EXCLUDED
 
             if location_name in unconfirmed_location_names:

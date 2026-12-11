@@ -162,6 +162,13 @@ class ShuffleMonocoFeet(Toggle):
     """
     display_name = "Shuffle Monoco's Feet"
 
+class JournalLocations(Toggle):
+    """
+    Picking up each of the 49 Expedition Journals sends a check. You still keep the journal itself.
+    Journals whose exact spot is uncertain, and the missable Fracture Survivor journal, only hold filler.
+    """
+    display_name = "Journal Locations"
+
 class ShuffleFreeAim(Toggle):
     """
     Shuffles the ability to shoot outside of battle into the pool.
@@ -482,6 +489,7 @@ class ClairObscurOptions(PerGameCommonOptions):
     exclude_superbosses: ExcludeSuperbosses
     gestral_shuffle: ShuffleLostGestrals
     shuffle_monoco_feet: ShuffleMonocoFeet
+    journal_locations: JournalLocations
     cosmetic_shuffle: CosmeticShuffle
     deluxe_edition_cosmetics: DeluxeEditionCosmetics
     randomize_starting_looks: RandomizeStartingLooks

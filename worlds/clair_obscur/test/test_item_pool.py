@@ -93,6 +93,36 @@ class TestMonocoFeetOn(PoolAssertions, ClairObscurTestBase):
         self.assertEqual(1, self.world.fill_slot_data()["options"]["shuffle_monoco_feet"])
 
 
+def journal_locations(test) -> list:
+    return [location for location in test.multiworld.get_locations(test.player)
+            if data.locations.get(location.name) and data.locations[location.name].type == "Journal"]
+
+
+class TestJournalLocationsOff(PoolAssertions, ClairObscurTestBase):
+    options = {"journal_locations": False}
+
+    def test_no_journal_location(self) -> None:
+        self.assertEqual([], journal_locations(self))
+
+
+class TestJournalLocationsOn(PoolAssertions, ClairObscurTestBase):
+    options = {"goal": "simon", "exclude_endgame_locations": "included", "journal_locations": True}
+
+    def test_every_journal_is_a_location(self) -> None:
+        self.assertEqual(49, len(journal_locations(self)))
+
+    def test_uncertain_journals_only_hold_filler(self) -> None:
+        from BaseClasses import LocationProgressType
+        from ..const import FILLER_ONLY_JOURNALS
+        excluded = {location.name for location in journal_locations(self)
+                    if location.progress_type == LocationProgressType.EXCLUDED}
+        self.assertTrue(FILLER_ONLY_JOURNALS <= excluded)
+        self.assertIn("Old Lumiere: Journal - Fracture Survivor", excluded)
+
+    def test_the_mod_is_told(self) -> None:
+        self.assertEqual(1, self.world.fill_slot_data()["options"]["journal_locations"])
+
+
 class TestTrapsEverywhere(PoolAssertions, ClairObscurTestBase):
     options = {"trap_chance": 100}
 
