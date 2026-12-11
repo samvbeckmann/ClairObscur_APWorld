@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from Options import Choice, PerGameCommonOptions, StartInventory, OptionGroup, Toggle, Range, OptionCounter, OptionSet
+from Options import Choice, DefaultOnToggle, PerGameCommonOptions, StartInventory, OptionGroup, Toggle, Range, OptionCounter, OptionSet
 from worlds.clair_obscur.const import GOAL_REGIONS
 
 # Gear levels come from Progressive Weapon/Pictos Upgrades: catalysts never enter the pool
@@ -193,6 +193,15 @@ class AreaLogic(Choice):
 class ShuffleCharacters(Toggle):
     """Shuffles characters into the item pool."""
     display_name = "Shuffle characters"
+
+class PartySizeLogic(DefaultOnToggle):
+    """
+    With Shuffle Characters on: logic wants 3 party members before the South Sea and 4 before the North Sea.
+    Turn this off to drop that requirement, so characters can be found later in the run.
+    Characters needed for a specific check (Lune for Sirene's Dress, Maelle for Alicia, Monoco for Golgra,
+    the whole party for The Chosen Path) are still required.
+    """
+    display_name = "Party size logic"
 
 class StartingCharacter(Choice):
     """Determines which character you start with. Does nothing if Shuffle Characters is set to false."""
@@ -481,6 +490,7 @@ class ClairObscurOptions(PerGameCommonOptions):
     goal_requirement: GoalRequirement
 
     char_shuffle: ShuffleCharacters
+    party_size_logic: PartySizeLogic
     shuffle_free_aim: ShuffleFreeAim
     exclude_endgame_locations: ExcludeEndgameLocations
     exclude_endless_tower: ExcludeEndlessTower

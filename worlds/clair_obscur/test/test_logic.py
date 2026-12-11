@@ -195,6 +195,21 @@ class TestCharacterRules(ClairObscurTestBase):
                 self.assertTrue(entrance.access_rule(broken))
 
 
+class TestNoPartySizeLogic(ClairObscurTestBase):
+    options = {"char_shuffle": True, "party_size_logic": False, "area_logic": "no_logic", "goal": "simon",
+               "exclude_endgame_locations": "included"}
+
+    def test_sea_crossings_need_no_party(self) -> None:
+        state = self.empty_state()
+        self.collect_all_but(["Maelle", "Lune", "Sciel", "Monoco", "Verso"], state)
+        for entrance_name in ["WM: First Continent South -> WM: South Sea", "WM: South Sea -> WM: North Sea"]:
+            with self.subTest(entrance=entrance_name):
+                self.assertTrue(self.multiworld.get_entrance(entrance_name, self.player).access_rule(state))
+
+    def test_specific_characters_are_still_needed(self) -> None:
+        self.assertAccessDependency(["Sacred River: Golgra"], [["Monoco"]], only_check_listed=True)
+
+
 class TestAreaLogicNormal(ClairObscurTestBase):
     options = {"area_logic": "normal", "goal": "simon", "exclude_endgame_locations": "included"}
 
