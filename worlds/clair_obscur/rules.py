@@ -84,8 +84,10 @@ def set_rules(world: "ClairObscurWorld") -> None:
     if world.options.char_shuffle:
         add_rule(mw.get_location("Sacred River: Golgra", player),
                  lambda state: state.has("Monoco", player))
-        add_rule(mw.get_entrance("WM: Sky -> The Reacher", player),
-                 lambda state: state.has("Maelle", player))
+        # Only the fight with Alicia at the end of The Reacher needs Maelle (not there when endgame checks are left out)
+        if "The Reacher: Alicia" in mw.regions.location_cache[player]:
+            add_rule(mw.get_location("The Reacher: Alicia", player),
+                     lambda state: state.has("Maelle", player))
         add_rule(mw.get_entrance("WM: Sky -> Sirene's Dress", player),
                  lambda state: state.has("Lune", player))
         add_rule(mw.get_entrance("WM: Sky -> The Chosen Path", player),
