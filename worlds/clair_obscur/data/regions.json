@@ -23,7 +23,8 @@
             "Ancient Sanctuary: Sanctuary Maze - At shortcut to flag 1",
             "Ancient Sanctuary: Mime",
             "Ancient Sanctuary: Petank",
-            "Ancient Sanctuary: Ultimate Sakapatate"
+            "Ancient Sanctuary: Ultimate Sakapatate",
+            "Ancient Sanctuary: Journal - Expedition 63"
         ]
     },
     {
@@ -71,7 +72,8 @@
             "Esquies Nest: Francois - Make another new friend after Fran Fran!",
             "Esquie’s Nest: Mime",
             "Esquie’s Nest: Petank",
-            "Esquie’s Nest: Francois"
+            "Esquie’s Nest: Francois",
+            "Esquie’s Nest: Journal - Expedition 66"
         ]
     },
     {
@@ -83,7 +85,9 @@
             "Falling Leaves: Near Glaise on path to Chromatic Ballet",
             "Falling Leaves: Between Expedition Flag and Young Boy",
             "Falling Leaves: Chromatic Ballet",
-            "Falling Leaves: Scavenger"
+            "Falling Leaves: Scavenger",
+            "Falling Leaves: Journal - Expedition 35",
+            "Falling Leaves: Journal - Expedition 49"
         ]
     },
     {
@@ -167,7 +171,9 @@
             "Forgotten Battlefield: Ancient Bridge - In crawlspace below bridge",
             "Forgotten Battlefield: Chromatic Luster",
             "Forgotten Battlefield: Dualliste",
-            "Forgotten Battlefield: Petank"
+            "Forgotten Battlefield: Petank",
+            "Forgotten Battlefield: Journal - Expedition 41",
+            "Forgotten Battlefield: Journal - Expedition 57"
         ]
     },
     {
@@ -208,7 +214,8 @@
             "Frozen Hearts: Mime",
             "Frozen Hearts: Petank",
             "Frozen Hearts: Chromatic Veilleur",
-            "Frozen Hearts: Gargant"
+            "Frozen Hearts: Gargant",
+            "Frozen Hearts: Journal - Expedition 51"
         ]
     },
     {
@@ -225,7 +232,8 @@
             "Gestral Village: Barrels near Chef’s House",
             "Gestral Village: In paint spike room 1",
             "Gestral Village: In paint spike room 2",
-            "Gestral Village: Near casino"
+            "Gestral Village: Near casino",
+            "Gestral Village: Journal - Expedition 52"
         ]
     },
     {
@@ -262,7 +270,8 @@
             "Flying Waters: Bourgeon",
             "Flying Waters: Chromatic Troubador",
             "Flying Waters: Goblu",
-            "Flying Waters: Mime"
+            "Flying Waters: Mime",
+            "Flying Waters: Journal - Expedition 68"
         ]
     },
     {
@@ -270,7 +279,8 @@
         "level": 9,
         "locations": [
             "Grandis Station: Monoco's Station - Back of station",
-            "Grandis Station: Monoco's Station - Near Grandis Merchant"
+            "Grandis Station: Monoco's Station - Near Grandis Merchant",
+            "Grandis Station: Journal - Expedition 65"
         ]
     },
     {
@@ -321,7 +331,8 @@
             "Lumiere (Act 3): Opera House - Near piano",
             "Lumiere (Act 3): Chromatic Echassier",
             "Lumiere (Act 3): Creation",
-            "Lumiere (Act 3): The Curator"
+            "Lumiere (Act 3): The Curator",
+            "Lumiere (Act 3): Journal - Expedition 60"
         ]
     },
     {
@@ -380,7 +391,9 @@
             "The Monolith: Petank",
             "The Monolith: Renoir",
             "The Monolith: Ultimate Sakapatate",
-            "The Monolith: The Paintress"
+            "The Monolith: The Paintress",
+            "Monolith: Journal - Aline",
+            "Monolith: Journal - Expedition 70"
         ]
     },
     {
@@ -410,7 +423,11 @@
             "Old Lumiere: Manor Gardens - Paint Cage",
             "Old Lumiere: Chromatic Danseuse",
             "Old Lumiere: Mime",
-            "Old Lumiere: Renoir"
+            "Old Lumiere: Renoir",
+            "Old Lumiere: Journal - Renoir",
+            "Old Lumiere: Journal - Fracture Survivor",
+            "Old Lumiere: Journal - Expedition 42",
+            "Old Lumiere: Journal - Expedition 58"
         ]
     },
     {
@@ -446,7 +463,9 @@
             "The Reacher: Chromatic Braseleur",
             "The Reacher: Mime",
             "The Reacher: Petank",
-            "The Reacher: Alicia"
+            "The Reacher: Alicia",
+            "The Reacher: Journal - Unknown (Reacher)",
+            "The Reacher: Journal - Expedition 61"
         ]
     },
     {
@@ -466,7 +485,8 @@
             "Renoir' Draft: Entrance - on bridge behind Merchant",
             "Renoir' Draft: Entrance - Music near Triple Contortionniste",
             "Renoir’s Drafts: Chromatic Creation",
-            "The Abyss: Simon"
+            "The Abyss: Simon",
+            "The Abyss: Journal - Simon"
         ]
     },
     {
@@ -514,7 +534,10 @@
             "Stone Wave Cliffs: Basalt Waves - Return to the boss arena",
             "Stone Wave Cliffs: Chromatic Gault",
             "Stone Wave Cliffs: Petank",
-            "Stone Wave Cliffs: Lampmaster"
+            "Stone Wave Cliffs: Lampmaster",
+            "Stone Wave Cliffs: Journal - Expedition 50",
+            "Stone Wave Cliffs: Journal - Expedition 56",
+            "Stone Wave Cliffs: Journal - Expedition 78"
         ]
     },
     {
@@ -557,7 +580,9 @@
             "Sirene: Glissando",
             "Sirene: Mime",
             "Sirene: Tisseur",
-            "Sirene: Sirene"
+            "Sirene: Sirene",
+            "Sirene: Journal - Expedition 55",
+            "Sirene: Journal - Expedition 67"
         ]
     },
     {
@@ -585,7 +610,8 @@
         "region_name": "The Small Bourgeon",
         "level": 1,
         "locations": [
-            "Small Bourgeon: Feed the White Nevron and loot his vomit"
+            "Small Bourgeon: Feed the White Nevron and loot his vomit",
+            "Small Bourgeon: Journal - Expedition 53"
         ]
     },
     {
@@ -596,7 +622,8 @@
             "Stone Wave Cliffs Cave: Through ruined archway",
             "Stone Wave Cliffs Cave: Near rocks before Chromatic Hexga",
             "Stone Wave Cliffs Cave: Paint Cage",
-            "Stone Wave Cliffs Cave: Chromatic Hexga"
+            "Stone Wave Cliffs Cave: Chromatic Hexga",
+            "Stone Wave Cliffs Cave: Journal - Expedition 54"
         ]
     },
     {
@@ -608,7 +635,8 @@
             "The Chosen Path: Contorsionniste",
             "The Chosen Path: Glaise",
             "The Chosen Path: Jar",
-            "The Chosen Path: Stalact"
+            "The Chosen Path: Stalact",
+            "The Canvas: Journal - Unknown (Sirene)"
         ]
     },
     {
@@ -640,7 +668,8 @@
         "level": 1,
         "locations": [
             "The Crows: Item",
-            "The Crows: Chromatic Chapelier"
+            "The Crows: Chromatic Chapelier",
+            "The Crows: Journal - Expedition 34"
         ]
     },
     {
@@ -664,7 +693,8 @@
         "level": 9,
         "locations": [
             "Crushing Cavern: After boss",
-            "Crushing Cavern: Giant Sapling"
+            "Crushing Cavern: Giant Sapling",
+            "Crushing Cavern: Journal - Expedition 45"
         ]
     },
     {
@@ -692,7 +722,8 @@
         "region_name": "The Fountain",
         "level": 1,
         "locations": [
-            "The Fountain: In front of Blanche"
+            "The Fountain: In front of Blanche",
+            "The Fountain: Journal - Expedition 84"
         ]
     },
     {
@@ -766,7 +797,8 @@
             "Spring Meadows: Entrance - In the waterfall behind start",
             "Spring Meadows: Chromatic Lancelier",
             "Spring Meadows: Mime",
-            "Spring Meadows: Eveque"
+            "Spring Meadows: Eveque",
+            "Spring Meadows: Journal - Expedition 81"
         ]
     },
     {
@@ -823,7 +855,10 @@
             "Visages: Sadness Vale - Mask of Sadness",
             "Visages: Mime",
             "Visages: Visages/Mask Keeper",
-            "Visages: Chromatic Ramasseur"
+            "Visages: Chromatic Ramasseur",
+            "Visages: Journal - Unknown (Visages)",
+            "Visages: Journal - Expedition 39",
+            "Visages: Journal - Expedition 69"
         ]
     },
     {
@@ -838,7 +873,10 @@
             "Yellow Harvest: Harvester's Hollow - Near tent by sunken building",
             "Yellow Harvest: Chromatic Orphelin",
             "Yellow Harvest: Mime",
-            "Yellow Harvest: Glaise"
+            "Yellow Harvest: Glaise",
+            "Yellow Harvest: Journal - Expedition 38",
+            "Yellow Harvest: Journal - Expedition 44",
+            "Yellow Harvest: Journal - Expedition 59"
         ]
     },
     {
@@ -883,7 +921,8 @@
             "Lost Gestral near Esquie's Nest",
             "Lost Gestral near Stone Wave Cliffs",
             "World Map: Bourgeon near Stone Wave Cliffs",
-            "Gestral Beach: Wipeout - Reach the final Gestral"
+            "Gestral Beach: Wipeout - Reach the final Gestral",
+            "World Map: Journal - Expedition 62"
         ]
     },
     {
@@ -912,7 +951,9 @@
             "World Map: Bourgeon near The Meadows",
             "Gestral Beach: Beach Volley - Beat Easy mode",
             "Gestral Beach: Beach Volley - Beat Medium mode",
-            "Gestral Beach: Beach Volley - Beat Hard mode"
+            "Gestral Beach: Beach Volley - Beat Hard mode",
+            "White Tree: Journal - Expedition 36",
+            "World Map: Journal - Expedition 64"
         ]
     },
     {
@@ -929,7 +970,9 @@
             "World Map: Second Continent - Old camp northwest of Forgotten Battlefield exit",
             "World Map: Frost Eveque",
             "World Map: Grosse Tete",
-            "Lost Gestral near Monoco's Station"
+            "Lost Gestral near Monoco's Station",
+            "World Map: Journal - Expedition 47",
+            "Stone Quarry: Journal - Expedition 48"
         ]
     },
     {
@@ -973,7 +1016,9 @@
             "Lost Gestral on red island near the mimes",
             "Gestral Beach: Gestral Race - Bronze medal",
             "Gestral Beach: Gestral Race - Silver medal",
-            "Gestral Beach: Gestral Race - Gold medal"
+            "Gestral Beach: Gestral Race - Gold medal",
+            "World Map: Journal - Expedition 40",
+            "World Map: Journal - Expedition 43"
         ]
     },
     {
@@ -1016,7 +1061,10 @@
             "Lost Gestral near Endless Night Sanctuary",
             "Lost Gestral on flying island",
             "World Map: Bourgeon near Forgotten Battlefield",
-            "Gestral Beach: Climb Wall - Reach the top"
+            "Gestral Beach: Climb Wall - Reach the top",
+            "World Map: Journal - Verso",
+            "World Map: Journal - Julie Search and Rescue",
+            "World Map: Journal - Expedition 37"
         ]
     },
     {
@@ -1120,7 +1168,8 @@
         "region_name": "Sirene's Dress",
         "level": 20,
         "locations": [
-            "Sirene’s Dress: Chromatic Glissando"
+            "Sirene’s Dress: Chromatic Glissando",
+            "Sirene’s Dress: Journal - Expedition 46"
         ]
     },
     {

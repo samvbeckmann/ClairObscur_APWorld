@@ -31,7 +31,8 @@ FORCE = [x for x in os.environ.get("FORCE", "").split(";") if x]
 OPTION_SETS = {
     "everything": {"goal": ["simon"], "exclude_endgame_locations": "included", "exclude_endless_tower": "included",
                    "exclude_superbosses": "included", "shopsanity": True, "fighting_merchant": True, "area_logic": "no_logic", "char_shuffle": False,
-                   "gestral_shuffle": False, "shuffle_free_aim": True, "gestral_beach_rewards": "included"},
+                   "gestral_shuffle": False, "shuffle_free_aim": True, "gestral_beach_rewards": "included",
+                   "journal_locations": True},
     "gestral_shuffle": {"goal": ["simon"], "exclude_endgame_locations": "included", "exclude_endless_tower": "included",
                         "exclude_superbosses": "included", "shopsanity": True, "gestral_shuffle": True, "area_logic": "no_logic", "char_shuffle": False,
                         "shuffle_free_aim": False, "endless_tower_warp": True},

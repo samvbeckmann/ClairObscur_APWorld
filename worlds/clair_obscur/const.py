@@ -20,6 +20,17 @@ EXCLUDED_SHOPS = frozenset({"Noco"})
 # The Endless Tower is one region; each check in it has its own gear level
 # Every check here only ever gets filler: the canvases need five characters, which logic can't promise early
 FILLER_ONLY_REGIONS = frozenset({"The Chosen Path"})
+# Journals the guides place differently, or that can be missed for good (Fracture Survivor needs the prologue's
+# Old Key): they only hold filler until their spot is confirmed
+FILLER_ONLY_JOURNALS = frozenset({
+    "Old Lumiere: Journal - Fracture Survivor",
+    "World Map: Journal - Expedition 37",
+    "World Map: Journal - Expedition 43",
+    "World Map: Journal - Expedition 47",
+    "World Map: Journal - Expedition 64",
+    "World Map: Journal - Julie Search and Rescue",
+    "World Map: Journal - Verso",
+})
 
 TOWER_REGION = "Endless Tower"
 # The way in from the world map. The Endless Tower Warp skips it, but not for the superbosses
