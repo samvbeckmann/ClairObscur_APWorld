@@ -45,6 +45,9 @@ OPTION_SETS = {
     # The fill's pacing gates: party size and area tickets at the sea crossings
     "pacing_normal": {"goal": ["simon"], "exclude_endgame_locations": "included", "exclude_endless_tower": "included",
                       "exclude_superbosses": "included", "area_logic": "normal", "char_shuffle": True},
+    "pacing_no_party": {"goal": ["simon"], "exclude_endgame_locations": "included", "exclude_endless_tower": "included",
+                        "exclude_superbosses": "included", "area_logic": "normal", "char_shuffle": True,
+                        "party_size_logic": False},
     "pacing_hard": {"goal": ["simon"], "exclude_endgame_locations": "included", "exclude_endless_tower": "included",
                     "exclude_superbosses": "included", "area_logic": "hard", "char_shuffle": True},
 }

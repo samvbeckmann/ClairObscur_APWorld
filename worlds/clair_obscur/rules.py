@@ -56,7 +56,7 @@ def set_rules(world: "ClairObscurWorld") -> None:
                 "Area - Sirene"
             ], player, 2 // world.options.area_logic))
 
-    if world.options.char_shuffle:
+    if world.options.char_shuffle and world.options.party_size_logic:
         pacing_rule(major_connection_1, lambda state: state.has_group("Character", player, 3))
         pacing_rule(major_connection_2, lambda state: state.has_group("Character", player, 4))
 
