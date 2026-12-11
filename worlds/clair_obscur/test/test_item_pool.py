@@ -69,6 +69,30 @@ class TestGestralsOn(PoolAssertions, ClairObscurTestBase):
         self.assertEqual(9, self.pool_names().count("Lost Gestral"))
 
 
+class TestMonocoFeetOff(PoolAssertions, ClairObscurTestBase):
+    options = {"shuffle_monoco_feet": False}
+
+    def test_no_foot_is_shuffled(self) -> None:
+        feet = self.world.item_name_groups["Monoco Foot"]
+        self.assertEqual([], [name for name in self.pool_names() if name in feet])
+
+
+class TestMonocoFeetOn(PoolAssertions, ClairObscurTestBase):
+    options = {"shuffle_monoco_feet": True}
+
+    def test_every_foot_is_shuffled_once_as_useful(self) -> None:
+        feet = self.world.item_name_groups["Monoco Foot"]
+        self.assertEqual(44, len(feet))
+        pool = [item for item in self.multiworld.itempool if item.player == self.player]
+        shuffled = [item for item in pool if item.name in feet]
+        self.assertEqual(sorted(feet), sorted(item.name for item in shuffled))
+        for item in shuffled:
+            self.assertTrue(item.useful and not item.advancement, item.name)
+
+    def test_the_mod_is_told(self) -> None:
+        self.assertEqual(1, self.world.fill_slot_data()["options"]["shuffle_monoco_feet"])
+
+
 class TestTrapsEverywhere(PoolAssertions, ClairObscurTestBase):
     options = {"trap_chance": 100}
 
