@@ -153,11 +153,15 @@ class TestCharacterRules(ClairObscurTestBase):
         self.assertAccessDependency(["Sacred River: Golgra"], [["Monoco"]], only_check_listed=True)
 
     def test_sky_branches_need_their_character(self) -> None:
-        for entrance_name, character in [("WM: Sky -> The Reacher", "Maelle"),
-                                         ("WM: Sky -> Sirene's Dress", "Lune")]:
+        for entrance_name, character in [("WM: Sky -> Sirene's Dress", "Lune")]:
             with self.subTest(entrance=entrance_name):
                 entrance = self.multiworld.get_entrance(entrance_name, self.player)
                 self.assertFalse(entrance.access_rule(self.state_without(character)))
+
+    def test_only_alicia_needs_maelle_in_the_reacher(self) -> None:
+        entrance = self.multiworld.get_entrance("WM: Sky -> The Reacher", self.player)
+        self.assertTrue(entrance.access_rule(self.state_without("Maelle")))
+        self.assertAccessDependency(["The Reacher: Alicia"], [["Maelle"]], only_check_listed=True)
 
     def test_chosen_path_needs_the_whole_party(self) -> None:
         entrance = self.multiworld.get_entrance("WM: Sky -> The Chosen Path", self.player)
