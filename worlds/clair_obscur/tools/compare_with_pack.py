@@ -27,6 +27,12 @@ N_STATES = int(sys.argv[3]) if len(sys.argv) > 3 else 150
 LUA = sys.argv[4] if len(sys.argv) > 4 else "lua"
 import os
 FORCE = [x for x in os.environ.get("FORCE", "").split(";") if x]
+# REAL_OPTIONS=<json of slot_data["options"]> and REAL_ITEMS=<file, one received item id per line> compare one fixed
+# state (a real save) instead of random ones.
+REAL_OPTIONS = os.environ.get("REAL_OPTIONS")
+REAL_ITEMS = os.environ.get("REAL_ITEMS")
+if REAL_OPTIONS:
+    N_STATES = 1
 
 OPTION_SETS = {
     "everything": {"goal": ["simon"], "exclude_endgame_locations": "included", "exclude_endless_tower": "included",
@@ -36,6 +42,11 @@ OPTION_SETS = {
     "gestral_shuffle": {"goal": ["simon"], "exclude_endgame_locations": "included", "exclude_endless_tower": "included",
                         "exclude_superbosses": "included", "shopsanity": True, "gestral_shuffle": True, "area_logic": "no_logic", "char_shuffle": False,
                         "shuffle_free_aim": False, "endless_tower_warp": True},
+    # The fill's pacing gates: party size and area tickets at the sea crossings
+    "pacing_normal": {"goal": ["simon"], "exclude_endgame_locations": "included", "exclude_endless_tower": "included",
+                      "exclude_superbosses": "included", "area_logic": "normal", "char_shuffle": True},
+    "pacing_hard": {"goal": ["simon"], "exclude_endgame_locations": "included", "exclude_endless_tower": "included",
+                    "exclude_superbosses": "included", "area_logic": "hard", "char_shuffle": True},
 }
 
 
@@ -271,6 +282,10 @@ def ap_level(loc, state, broken):
 def run(label, options, sections, mapping, item_defs, rng):
     mw = setup_multiworld(ClairObscurWorld, seed=7, options=options)
     world = mw.worlds[1]
+    if REAL_ITEMS:
+        # Like Universal Tracker: the server's received items include the starting inventory
+        mw.precollected_items[1] = [it for it in mw.precollected_items[1] if it.code is None]
+        mw.state = CollectionState(mw)
     slot = world.fill_slot_data()
     pool = list(mw.get_items())
     by_name = defaultdict(list)
@@ -292,6 +307,10 @@ def run(label, options, sections, mapping, item_defs, rng):
     for i in range(N_STATES):
         p = rng.choice([0.2, 0.4, 0.6, 0.8])
         chosen = [it for f in FORCE for it in by_name[f]]
+        if REAL_ITEMS:
+            chosen = [world.create_item(world.item_id_to_name[int(x)])
+                      for x in open(REAL_ITEMS).read().split() if int(x) in world.item_id_to_name]
+            names = []
         for name in names:
             if name in FORCE:
                 continue
@@ -309,7 +328,8 @@ def run(label, options, sections, mapping, item_defs, rng):
         broken.collect(world.create_item(SEQUENCE_BREAK), True)
         broken.sweep_for_advancements()
         ap_rows.append({l.name: ap_level(l, state, broken) for l in locs})
-        ids = [it.code for it in chosen if it.code is not None]
+        # The pack gets the starting inventory from the server like any other received item
+        ids = [it.code for it in list(mw.precollected_items[1]) + chosen if it.code is not None]
         states.append({"items": ids, "sections": section_ids})
         summaries.append(dict(Counter(it.name for it in chosen if it.advancement)))
 
@@ -348,7 +368,10 @@ def main():
     mapping = load_location_mapping()
     item_defs = load_items()
     report = {}
-    for label, options in OPTION_SETS.items():
+    option_sets = OPTION_SETS
+    if REAL_OPTIONS:
+        option_sets = {"real": json.load(open(REAL_OPTIONS))}
+    for label, options in option_sets.items():
         report[label] = run(label, options, sections, mapping, item_defs, rng)
         print(label, len(report[label]["disagreements"]), "disagreeing,",
               len(report[label]["unmapped_ap_locations"]), "unmapped,",
