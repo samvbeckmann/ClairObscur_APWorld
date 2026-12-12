@@ -172,8 +172,8 @@ class ShuffleGradientAttacks(Toggle):
 class ShufflePainterSkills(Toggle):
     """
     Shuffles Maelle's painter skills (Phantom Strike, Burning Canvas and Stendhal) into the item pool as one
-    item, in place of filler. Defeating the Paintress no longer unlocks them: they can be learned once the
-    item is received.
+    item, and her Gustave's Memoire skill as another, in place of filler. The story no longer unlocks them:
+    they can be learned once their item is received.
     """
     display_name = "Shuffle Painter Skills"
 
