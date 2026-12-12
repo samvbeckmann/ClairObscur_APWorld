@@ -21,6 +21,7 @@ from .upgrades import UPGRADE_ITEMS, WEAPON_UPGRADE, PICTOS_UPGRADE, effective_u
 COSMETIC_TYPES = ("Outfit", "Hairstyle")
 MONOCO_FOOT_TYPE = "Monoco Foot"
 GRADIENT_ATTACK_TYPE = "Gradient Attack"
+SKILL_UNLOCK_TYPE = "Skill Unlock"
 PARTY_MEMBERS = ("Gustave", "Lune", "Maelle", "Monoco", "Sciel", "Verso")
 # Paid content: only shuffled with deluxe_edition_cosmetics, never a starting look
 DELUXE_COSMETICS = frozenset(
@@ -202,6 +203,7 @@ class ClairObscurWorld(World):
         if not (self.options.shopsanity and self.options.fighting_merchant): excluded_types.append("Merchant Unlock")
         if not self.options.shuffle_monoco_feet: excluded_types.append(MONOCO_FOOT_TYPE)
         if not self.options.shuffle_gradient_attacks: excluded_types.append(GRADIENT_ATTACK_TYPE)
+        if not self.options.shuffle_painter_skills: excluded_types.append(SKILL_UNLOCK_TYPE)
         excluded_names = list(CATALYST_ITEMS)
         if not self.options.gestral_shuffle: excluded_names.append("Lost Gestral")
         if not self.options.shuffle_free_aim: excluded_names.append("Free Aim")
@@ -274,7 +276,7 @@ class ClairObscurWorld(World):
         slot_data: dict[str, Any] = {
             "options": self.options.as_dict(
                 "goal", "goal_requirement",
-                "char_shuffle", "party_size_logic", "starting_char", "gestral_shuffle", "shuffle_free_aim", "shuffle_monoco_feet", "shuffle_gradient_attacks", "journal_locations",
+                "char_shuffle", "party_size_logic", "starting_char", "gestral_shuffle", "shuffle_free_aim", "shuffle_monoco_feet", "shuffle_gradient_attacks", "shuffle_painter_skills", "journal_locations",
                 # Only Universal Tracker reads these: they shape locations and logic
                 "area_logic", "fighting_merchant", "progressive_upgrade_count",
                 "max_equip_level", "custom_max_equip_level",

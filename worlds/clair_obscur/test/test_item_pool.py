@@ -147,6 +147,26 @@ class TestGradientAttacksOn(PoolAssertions, ClairObscurTestBase):
         self.assertEqual(1, self.world.fill_slot_data()["options"]["shuffle_gradient_attacks"])
 
 
+class TestPainterSkillsOff(PoolAssertions, ClairObscurTestBase):
+    options = {"shuffle_painter_skills": False}
+
+    def test_painter_skills_are_not_shuffled(self) -> None:
+        self.assertNotIn("Maelle's Painter Skills", self.pool_names())
+
+
+class TestPainterSkillsOn(PoolAssertions, ClairObscurTestBase):
+    options = {"shuffle_painter_skills": True}
+
+    def test_painter_skills_are_shuffled_once_as_useful(self) -> None:
+        pool = [item for item in self.multiworld.itempool
+                if item.player == self.player and item.name == "Maelle's Painter Skills"]
+        self.assertEqual(1, len(pool))
+        self.assertTrue(pool[0].useful and not pool[0].advancement)
+
+    def test_the_mod_is_told(self) -> None:
+        self.assertEqual(1, self.world.fill_slot_data()["options"]["shuffle_painter_skills"])
+
+
 class TestTrapsEverywhere(PoolAssertions, ClairObscurTestBase):
     options = {"trap_chance": 100}
 
