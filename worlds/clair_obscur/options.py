@@ -169,6 +169,14 @@ class ShuffleGradientAttacks(Toggle):
     """
     display_name = "Shuffle Gradient Attacks"
 
+class ShufflePainterSkills(Toggle):
+    """
+    Shuffles Maelle's painter skills (Phantom Strike, Burning Canvas and Stendhal) into the item pool as one
+    item, in place of filler. Defeating the Paintress no longer unlocks them: they can be learned once the
+    item is received.
+    """
+    display_name = "Shuffle Painter Skills"
+
 class ShuffleFreeAim(Toggle):
     """
     Shuffles the ability to shoot outside of battle into the pool.
@@ -499,6 +507,7 @@ class ClairObscurOptions(PerGameCommonOptions):
     gestral_shuffle: ShuffleLostGestrals
     shuffle_monoco_feet: ShuffleMonocoFeet
     shuffle_gradient_attacks: ShuffleGradientAttacks
+    shuffle_painter_skills: ShufflePainterSkills
     journal_locations: JournalLocations
     cosmetic_shuffle: CosmeticShuffle
     deluxe_edition_cosmetics: DeluxeEditionCosmetics
