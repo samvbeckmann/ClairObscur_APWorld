@@ -315,6 +315,10 @@ class TestEndlessTowerWarp(ClairObscurTestBase):
         self.collect_upgrades(len(self.world.upgrade_levels) - 1, len(self.world.upgrade_levels) - 1, state)
         self.assertFalse(state.can_reach_location(self.superboss, self.player))
 
+    def test_the_cliff_chest_is_free(self) -> None:
+        self.assertTrue(self.empty_state().can_reach_location("World Map: Sky - Cliff near Endless Tower",
+                                                              self.player))
+
 
 class TestEndlessTowerWarpOff(ClairObscurTestBase):
     options = {"exclude_endless_tower": "included", "goal": "simon", "exclude_endgame_locations": "included"}
@@ -325,6 +329,15 @@ class TestEndlessTowerWarpOff(ClairObscurTestBase):
             if item.name != "Painted Power":
                 state.collect(item)
         self.assertFalse(state.can_reach_location("Endless Tower: Stage 1-1", self.player))
+
+    def test_the_cliff_chest_needs_flight_without_the_warp(self) -> None:
+        cliff = "World Map: Sky - Cliff near Endless Tower"
+        self.assertFalse(self.empty_state().can_reach_location(cliff, self.player))
+        state = self.empty_state()
+        for item in self.multiworld.get_items():
+            if item.name != "Progressive Rock":
+                state.collect(item)
+        self.assertFalse(state.can_reach_location(cliff, self.player))
 
 
 class TestBoatGraveyard(ClairObscurTestBase):

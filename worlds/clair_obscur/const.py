@@ -33,6 +33,9 @@ FILLER_ONLY_JOURNALS = frozenset({
 })
 
 TOWER_REGION = "Endless Tower"
+TOWER_CLIFF_LOCATION = "World Map: Sky - Cliff near Endless Tower"
+TOWER_CLIFF_REGION = "WM: Cliff near Endless Tower"
+TOWER_STAIRCASE_LOCATION = "Endless Tower: Underneath the right staircase"
 # The way in from the world map. The Endless Tower Warp skips it, but not for the superbosses
 TOWER_SKY_ENTRANCE = "WM: Sky -> Endless Tower"
 

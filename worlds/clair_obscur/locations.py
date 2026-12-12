@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 
 from BaseClasses import Location, Region, LocationProgressType
 from .const import BASE_OFFSET, LOCATION_OFFSET, EXCLUDED_SHOPS, MAX_SHOP_SLOT, SHOP_ID_BASE, SHOP_ID_RESERVED, \
-    TOWER_REGION, TOWER_SKY_ENTRANCE, FILLER_ONLY_REGIONS, FILLER_ONLY_JOURNALS
+    TOWER_REGION, TOWER_SKY_ENTRANCE, TOWER_STAIRCASE_LOCATION, FILLER_ONLY_REGIONS, FILLER_ONLY_JOURNALS
 from .tracker import item_rule
 from .game_data import data, ClairObscurLocationData, ClairObscurShopData
 from .options import ExcludeSuperbosses, ExcludeEndlessTower, ExcludeEndgameLocations, GestralBeachRewards
@@ -133,7 +133,9 @@ def create_locations(world: "ClairObscurWorld", regions: dict[str, Region]) -> N
             location_level = max(location_data.pictos_level, region_level)
             # The tower is one region: its superbosses are told apart by type, each check has its own level
             is_superboss = region_name == TOWER_REGION and location_data.type == "Superboss"
-            is_endless_tower = region_name == TOWER_REGION and not is_superboss
+            # The chest under the right staircase sits at the tower's entrance with no fights: the option leaves it be
+            is_endless_tower = (region_name == TOWER_REGION and not is_superboss and
+                                location_name != TOWER_STAIRCASE_LOCATION)
             if world.options.exclude_superbosses == ExcludeSuperbosses.option_excluded and is_superboss:
                 continue
             if world.options.exclude_endless_tower == ExcludeEndlessTower.option_excluded and is_endless_tower:

@@ -63,3 +63,27 @@ class TestPaintedLoveGoal(ClairObscurTestBase):
         self.assertFalse(self.multiworld.completion_condition[self.player](state))
         self.collect_upgrades(1, 1, state)
         self.assertTrue(self.multiworld.completion_condition[self.player](state))
+
+
+STAIRCASE = "Endless Tower: Underneath the right staircase"
+
+
+class TestTowerExcluded(ClairObscurTestBase):
+    options = {"exclude_endless_tower": "excluded", "exclude_superbosses": "excluded", "goal": "simon",
+               "exclude_endgame_locations": "included"}
+
+    def test_only_the_staircase_chest_stays(self) -> None:
+        tower = [loc.name for loc in self.multiworld.get_region(TOWER_REGION, self.player).locations]
+        self.assertEqual([STAIRCASE], tower)
+
+
+class TestTowerFiller(ClairObscurTestBase):
+    options = {"exclude_endless_tower": "filler", "exclude_superbosses": "filler", "goal": "simon",
+               "exclude_endgame_locations": "included"}
+
+    def test_the_staircase_chest_is_not_marked_excluded(self) -> None:
+        from BaseClasses import LocationProgressType
+        self.assertEqual(LocationProgressType.DEFAULT,
+                         self.multiworld.get_location(STAIRCASE, self.player).progress_type)
+        self.assertEqual(LocationProgressType.EXCLUDED,
+                         self.multiworld.get_location("Endless Tower: Stage 1-1", self.player).progress_type)
