@@ -12,7 +12,7 @@ from .locations import create_location_name_to_ap_id, create_location_groups, cr
 from .options import OPTIONS_GROUP, ClairObscurOptions, ChromaPackType, MaxEquipLevel, Goal, \
     ExcludeEndgameLocations, CONSUMABLE_ITEMS, DEFAULT_CONSUMABLE_AMOUNT, ConsumableRollType, DEFAULT_FILLER_WEIGHTS, DEFAULT_TRAP_WEIGHTS, \
     FILLER_ITEMS, DEFAULT_FILLER_SEQUENCE, CATALYST_ITEMS
-from .regions import create_regions, connect_regions, add_tower_cliff
+from .regions import create_regions, connect_regions
 from .rules import set_rules
 from . import tracker
 from .upgrades import UPGRADE_ITEMS, WEAPON_UPGRADE, PICTOS_UPGRADE, effective_upgrade_count, upgrade_levels, \
@@ -278,7 +278,6 @@ class ClairObscurWorld(World):
                 "max_equip_level", "custom_max_equip_level",
                 "exclude_endgame_locations", "exclude_endless_tower", "exclude_superbosses",
                 "gestral_beach_rewards",
-                "endless_tower_warp",
 
                 # Chroma
                 "chroma_pack_type", "min_chroma_pack", "max_chroma_pack",
@@ -426,7 +425,6 @@ class ClairObscurWorld(World):
         regions = create_regions(self)
         connect_regions(self)
         create_locations(self, regions)
-        add_tower_cliff(self)
 
     def set_rules(self):
         set_rules(self)

@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 
 from BaseClasses import Location, Region, LocationProgressType
 from .const import BASE_OFFSET, LOCATION_OFFSET, EXCLUDED_SHOPS, MAX_SHOP_SLOT, SHOP_ID_BASE, SHOP_ID_RESERVED, \
-    TOWER_REGION, TOWER_SKY_ENTRANCE, TOWER_STAIRCASE_LOCATION, FILLER_ONLY_REGIONS, FILLER_ONLY_JOURNALS
+    TOWER_REGION, TOWER_STAIRCASE_LOCATION, FILLER_ONLY_REGIONS, FILLER_ONLY_JOURNALS
 from .tracker import item_rule
 from .game_data import data, ClairObscurLocationData, ClairObscurShopData
 from .options import ExcludeSuperbosses, ExcludeEndlessTower, ExcludeEndgameLocations, GestralBeachRewards
@@ -173,10 +173,6 @@ def create_locations(world: "ClairObscurWorld", regions: dict[str, Region]) -> N
             if (world.options.exclude_endgame_locations == ExcludeEndgameLocations.option_filler and
                     location_level >= exclusion_level):
                 location.progress_type = LocationProgressType.EXCLUDED
-
-            if is_superboss and world.options.endless_tower_warp:
-                # The warp only leads to the stages: superbosses keep the way in from the sky
-                add_rule(location, lambda state, pl=world.player: state.can_reach_entrance(TOWER_SKY_ENTRANCE, pl))
 
             if world.options.exclude_endless_tower == ExcludeEndlessTower.option_filler and is_endless_tower:
                 location.progress_type = LocationProgressType.EXCLUDED
