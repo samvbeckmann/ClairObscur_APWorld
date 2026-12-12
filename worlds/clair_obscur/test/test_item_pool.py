@@ -123,6 +123,30 @@ class TestJournalLocationsOn(PoolAssertions, ClairObscurTestBase):
         self.assertEqual(1, self.world.fill_slot_data()["options"]["journal_locations"])
 
 
+class TestGradientAttacksOff(PoolAssertions, ClairObscurTestBase):
+    options = {"shuffle_gradient_attacks": False}
+
+    def test_no_gradient_attack_is_shuffled(self) -> None:
+        attacks = self.world.item_name_groups["Gradient Attack"]
+        self.assertEqual([], [name for name in self.pool_names() if name in attacks])
+
+
+class TestGradientAttacksOn(PoolAssertions, ClairObscurTestBase):
+    options = {"shuffle_gradient_attacks": True}
+
+    def test_every_gradient_attack_is_shuffled_once_as_useful(self) -> None:
+        attacks = self.world.item_name_groups["Gradient Attack"]
+        self.assertEqual(15, len(attacks))
+        pool = [item for item in self.multiworld.itempool if item.player == self.player]
+        shuffled = [item for item in pool if item.name in attacks]
+        self.assertEqual(sorted(attacks), sorted(item.name for item in shuffled))
+        for item in shuffled:
+            self.assertTrue(item.useful and not item.advancement, item.name)
+
+    def test_the_mod_is_told(self) -> None:
+        self.assertEqual(1, self.world.fill_slot_data()["options"]["shuffle_gradient_attacks"])
+
+
 class TestTrapsEverywhere(PoolAssertions, ClairObscurTestBase):
     options = {"trap_chance": 100}
 

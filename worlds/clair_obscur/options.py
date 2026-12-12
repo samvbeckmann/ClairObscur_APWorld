@@ -161,6 +161,14 @@ class JournalLocations(Toggle):
     """
     display_name = "Journal Locations"
 
+class ShuffleGradientAttacks(Toggle):
+    """
+    Shuffles the 15 gradient attacks (three each for Maelle, Lune, Sciel, Verso and Monoco) into the item pool,
+    in place of filler. The story and relationship levels no longer grant them: an attack is available once
+    its item is received.
+    """
+    display_name = "Shuffle Gradient Attacks"
+
 class ShuffleFreeAim(Toggle):
     """
     Shuffles the ability to shoot outside of battle into the pool.
@@ -490,6 +498,7 @@ class ClairObscurOptions(PerGameCommonOptions):
     exclude_superbosses: ExcludeSuperbosses
     gestral_shuffle: ShuffleLostGestrals
     shuffle_monoco_feet: ShuffleMonocoFeet
+    shuffle_gradient_attacks: ShuffleGradientAttacks
     journal_locations: JournalLocations
     cosmetic_shuffle: CosmeticShuffle
     deluxe_edition_cosmetics: DeluxeEditionCosmetics
