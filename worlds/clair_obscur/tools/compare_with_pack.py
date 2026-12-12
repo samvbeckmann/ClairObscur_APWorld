@@ -41,7 +41,7 @@ OPTION_SETS = {
                    "journal_locations": True},
     "gestral_shuffle": {"goal": ["simon"], "exclude_endgame_locations": "included", "exclude_endless_tower": "included",
                         "exclude_superbosses": "included", "shopsanity": True, "gestral_shuffle": True, "area_logic": "no_logic", "char_shuffle": False,
-                        "shuffle_free_aim": False, "endless_tower_warp": True},
+                        "shuffle_free_aim": False},
     # The fill's pacing gates: party size and area tickets at the sea crossings
     "pacing_normal": {"goal": ["simon"], "exclude_endgame_locations": "included", "exclude_endless_tower": "included",
                       "exclude_superbosses": "included", "area_logic": "normal", "char_shuffle": True},
@@ -50,10 +50,9 @@ OPTION_SETS = {
                         "party_size_logic": False},
     "pacing_hard": {"goal": ["simon"], "exclude_endgame_locations": "included", "exclude_endless_tower": "included",
                     "exclude_superbosses": "included", "area_logic": "hard", "char_shuffle": True},
-    # The warp with the tower left out: only the staircase chest stays, and the cliff chest is free
-    "tower_excluded_warp": {"goal": ["simon"], "exclude_endgame_locations": "included",
-                            "exclude_endless_tower": "excluded", "exclude_superbosses": "excluded",
-                            "endless_tower_warp": True},
+    # The tower left out: only the staircase chest stays
+    "tower_excluded": {"goal": ["simon"], "exclude_endgame_locations": "included",
+                       "exclude_endless_tower": "excluded", "exclude_superbosses": "excluded"},
 }
 
 

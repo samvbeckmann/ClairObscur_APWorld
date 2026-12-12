@@ -102,15 +102,6 @@ class GestralBeachRewards(Choice):
     option_included = 2
     default = 0
 
-class EndlessTowerWarp(Toggle):
-    """
-    Adds a "Go to Endless Tower" button to the pause menu, usable from the start of the game.
-    Logic treats the tower as reachable from the start: each stage still needs its usual gear level,
-    so its locations come into logic as Progressive Weapon and Pictos Upgrades arrive.
-    The superbosses keep their normal requirements.
-    """
-    display_name = "Endless Tower Warp"
-
 class ExcludeSuperbosses(Choice):
     """
     Determines how to handle Superbosses (the four in the Endless Tower).
@@ -496,7 +487,6 @@ class ClairObscurOptions(PerGameCommonOptions):
     exclude_endgame_locations: ExcludeEndgameLocations
     exclude_endless_tower: ExcludeEndlessTower
     gestral_beach_rewards: GestralBeachRewards
-    endless_tower_warp: EndlessTowerWarp
     exclude_superbosses: ExcludeSuperbosses
     gestral_shuffle: ShuffleLostGestrals
     shuffle_monoco_feet: ShuffleMonocoFeet
