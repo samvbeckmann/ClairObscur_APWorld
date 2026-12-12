@@ -152,16 +152,17 @@ class TestPainterSkillsOff(PoolAssertions, ClairObscurTestBase):
 
     def test_painter_skills_are_not_shuffled(self) -> None:
         self.assertNotIn("Maelle's Painter Skills", self.pool_names())
+        self.assertNotIn("Gustave's Memoire", self.pool_names())
 
 
 class TestPainterSkillsOn(PoolAssertions, ClairObscurTestBase):
     options = {"shuffle_painter_skills": True}
 
     def test_painter_skills_are_shuffled_once_as_useful(self) -> None:
-        pool = [item for item in self.multiworld.itempool
-                if item.player == self.player and item.name == "Maelle's Painter Skills"]
-        self.assertEqual(1, len(pool))
-        self.assertTrue(pool[0].useful and not pool[0].advancement)
+        for name in ("Maelle's Painter Skills", "Gustave's Memoire"):
+            pool = [item for item in self.multiworld.itempool if item.player == self.player and item.name == name]
+            self.assertEqual(1, len(pool), name)
+            self.assertTrue(pool[0].useful and not pool[0].advancement, name)
 
     def test_the_mod_is_told(self) -> None:
         self.assertEqual(1, self.world.fill_slot_data()["options"]["shuffle_painter_skills"])
