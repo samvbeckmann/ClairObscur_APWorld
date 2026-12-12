@@ -266,6 +266,16 @@ def fit_levels(spawn_points: dict, pins: dict, flags: dict, sizes: dict | None =
     return result
 
 
+def drawable(fitted: dict, sizes: dict) -> dict:
+    """Only the fits for maps the pack has an image for: a marker on a map PopTracker can't show is no use"""
+    result = {}
+    for level, entries in fitted.items():
+        kept = [e for e in entries if e["map"] in sizes]
+        if kept:
+            result[level] = kept
+    return result
+
+
 def fit_all(spawn_points: dict, checks: dict, pack: str) -> dict:
     """Every level's calibration from the recorded spawn points and check positions"""
     sizes, pins, mapping = load_map_sizes(pack), load_pack_pins(pack), load_location_mapping(pack)
@@ -274,7 +284,7 @@ def fit_all(spawn_points: dict, checks: dict, pack: str) -> dict:
     world = fit_world_map(spawn_points, load_named_pins(pack), sizes, world_checks)
     if world:
         fitted[WORLD_MAP] = world
-    return fitted
+    return drawable(fitted, sizes)
 
 
 def main() -> None:

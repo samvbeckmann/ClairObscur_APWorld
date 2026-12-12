@@ -130,6 +130,13 @@ class TestCalibrationFit(unittest.TestCase):
         self.assertNotIn("Level_A", result)
 
 
+    def test_maps_without_an_image_are_dropped(self):
+        fitted = {"Level_A": [{"map": "A Map"}], "Level_B": [{"map": "No Image"}],
+                  "Level_C": [{"map": "A Map"}, {"map": "No Image"}]}
+        self.assertEqual({"Level_A": [{"map": "A Map"}], "Level_C": [{"map": "A Map"}]},
+                         fit.drawable(fitted, {"A Map": [500, 400]}))
+
+
 class TestWorldMapFit(unittest.TestCase):
     def test_the_continent_fits_from_its_anchors(self):
         anchors = fit.CONTINENT_ANCHORS
