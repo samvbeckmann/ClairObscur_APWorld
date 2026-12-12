@@ -50,6 +50,10 @@ OPTION_SETS = {
                         "party_size_logic": False},
     "pacing_hard": {"goal": ["simon"], "exclude_endgame_locations": "included", "exclude_endless_tower": "included",
                     "exclude_superbosses": "included", "area_logic": "hard", "char_shuffle": True},
+    # The warp with the tower left out: only the staircase chest stays, and the cliff chest is free
+    "tower_excluded_warp": {"goal": ["simon"], "exclude_endgame_locations": "included",
+                            "exclude_endless_tower": "excluded", "exclude_superbosses": "excluded",
+                            "endless_tower_warp": True},
 }
 
 
