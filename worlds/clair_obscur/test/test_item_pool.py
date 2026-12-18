@@ -111,13 +111,15 @@ class TestJournalLocationsOn(PoolAssertions, ClairObscurTestBase):
     def test_every_journal_is_a_location(self) -> None:
         self.assertEqual(49, len(journal_locations(self)))
 
-    def test_uncertain_journals_only_hold_filler(self) -> None:
-        from BaseClasses import LocationProgressType
-        from ..const import FILLER_ONLY_JOURNALS
-        excluded = {location.name for location in journal_locations(self)
-                    if location.progress_type == LocationProgressType.EXCLUDED}
-        self.assertTrue(FILLER_ONLY_JOURNALS <= excluded)
-        self.assertIn("Old Lumiere: Journal - Fracture Survivor", excluded)
+    def test_fracture_survivor_is_a_normal_check_behind_the_old_key(self) -> None:
+        from BaseClasses import ItemClassification, LocationProgressType
+        location = self.world.get_location("Old Lumiere: Journal - Fracture Survivor")
+        self.assertNotEqual(LocationProgressType.EXCLUDED, location.progress_type)
+        self.assertTrue(self.world.create_item("Old Key").classification & ItemClassification.progression)
+        state = self.multiworld.get_all_state(False)
+        self.assertTrue(location.can_reach(state))
+        state.remove(self.world.create_item("Old Key"))
+        self.assertFalse(location.can_reach(state))
 
     def test_confirmed_world_map_journals_are_normal_checks(self) -> None:
         from BaseClasses import LocationProgressType
@@ -456,3 +458,56 @@ class TestGestralBeachRewardsIncluded(PoolAssertions, ClairObscurTestBase):
         for location in locations:
             with self.subTest(location=location.name):
                 self.assertEqual(LocationProgressType.DEFAULT, location.progress_type)
+
+
+class TestQuestItems(ClairObscurTestBase):
+    options = {"goal": "simon", "exclude_endgame_locations": "included", "char_shuffle": True}
+
+    REWARDS = {
+        "Flying Waters: Demineur - Return the Intact Mine": "Intact Mine",
+        "Esoteric Ruins: Portier - Give the Wood Boards": "Wood Boards",
+        "Spring Meadows: Jar - Give the Resin": "Resin",
+        "Gestral Village: Karatom - Defeat the Ultimate Sakapatate": "Mushroom",
+    }
+
+    def test_hand_in_rewards_only_hold_filler_and_need_their_item(self) -> None:
+        from BaseClasses import LocationProgressType
+        for name, item in self.REWARDS.items():
+            with self.subTest(location=name):
+                location = self.world.get_location(name)
+                self.assertEqual(LocationProgressType.EXCLUDED, location.progress_type)
+                state = self.multiworld.get_all_state(False)
+                self.assertTrue(location.can_reach(state))
+                state.remove(self.world.create_item(item))
+                self.assertFalse(location.can_reach(state))
+
+    def test_karatom_needs_gustave(self) -> None:
+        location = self.world.get_location("Gestral Village: Karatom - Defeat the Ultimate Sakapatate")
+        state = self.multiworld.get_all_state(False)
+        state.remove(self.world.create_item("Gustave"))
+        self.assertFalse(location.can_reach(state))
+
+    def test_old_key_is_filler_without_journal_locations(self) -> None:
+        from BaseClasses import ItemClassification
+        self.assertEqual(ItemClassification.filler, self.world.create_item("Old Key").classification)
+
+    def test_reclassified_items(self) -> None:
+        from BaseClasses import ItemClassification
+        for name in ("Shape of Health", "Shape of Energy", "Shape of Life", "Barrier Breaker"):
+            self.assertEqual(ItemClassification.useful, self.world.create_item(name).classification, name)
+        self.assertEqual(ItemClassification.filler, self.world.create_item("Weird Pictos").classification)
+        for name in ("Eternal Ice", "Intact Mine", "Wood Boards", "Resin", "Mushroom"):
+            self.assertTrue(self.world.create_item(name).classification & ItemClassification.progression, name)
+
+
+class TestGrandisExtraStock(ClairObscurTestBase):
+    options = {"goal": "simon", "exclude_endgame_locations": "included", "shopsanity": True}
+
+    def test_grandis_extra_stock_needs_the_eternal_ice(self) -> None:
+        extras = [location for location in self.multiworld.get_locations(self.player)
+                  if location.name.startswith("Merchant (Monoco's Station): Grandis - Extra Item")]
+        self.assertTrue(extras)
+        state = self.multiworld.get_all_state(False)
+        self.assertTrue(all(location.can_reach(state) for location in extras))
+        state.remove(self.world.create_item("Eternal Ice"))
+        self.assertFalse(any(location.can_reach(state) for location in extras))

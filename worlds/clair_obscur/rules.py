@@ -88,6 +88,9 @@ def set_rules(world: "ClairObscurWorld") -> None:
         if "The Reacher: Alicia" in mw.regions.location_cache[player]:
             add_rule(mw.get_location("The Reacher: Alicia", player),
                      lambda state: state.has("Maelle", player))
+        # Karatom's Ultimate Sakapatate is fought by Gustave alone
+        add_rule(mw.get_location("Gestral Village: Karatom - Defeat the Ultimate Sakapatate", player),
+                 lambda state: state.has("Gustave", player))
         add_rule(mw.get_entrance("WM: Sky -> Sirene's Dress", player),
                  lambda state: state.has("Lune", player))
         add_rule(mw.get_entrance("WM: Sky -> The Chosen Path", player),

@@ -157,7 +157,7 @@ class ShuffleMonocoFeet(Toggle):
 class JournalLocations(Toggle):
     """
     Picking up each of the 49 Expedition Journals sends a check. You still keep the journal itself.
-    Journals whose exact spot is uncertain, and the missable Fracture Survivor journal, only hold filler.
+    The Fracture Survivor journal in Old Lumiere needs the Old Key, which is then a progression item.
     """
     display_name = "Journal Locations"
 
