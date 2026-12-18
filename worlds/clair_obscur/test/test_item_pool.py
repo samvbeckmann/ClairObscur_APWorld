@@ -119,6 +119,14 @@ class TestJournalLocationsOn(PoolAssertions, ClairObscurTestBase):
         self.assertTrue(FILLER_ONLY_JOURNALS <= excluded)
         self.assertIn("Old Lumiere: Journal - Fracture Survivor", excluded)
 
+    def test_confirmed_world_map_journals_are_normal_checks(self) -> None:
+        from BaseClasses import LocationProgressType
+        normal = {location.name for location in journal_locations(self)
+                  if location.progress_type != LocationProgressType.EXCLUDED}
+        for name in ("Expedition 37", "Expedition 43", "Expedition 47", "Expedition 64",
+                     "Julie Search and Rescue", "Verso"):
+            self.assertIn(f"World Map: Journal - {name}", normal)
+
     def test_the_mod_is_told(self) -> None:
         self.assertEqual(1, self.world.fill_slot_data()["options"]["journal_locations"])
 
