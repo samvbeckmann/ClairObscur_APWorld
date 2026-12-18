@@ -474,17 +474,10 @@ class SharedLumina(Toggle):
 
 class CreateHintAutomaticallyShop(Toggle):
     """
-    Create a hint for shop items. If the Show shop items is disabled, it will also create hint.
-    To create hint for extra shop locations, it's an another option
+    Opening a merchant's shop hints every item it sells. His extra stock is hinted once it's unlocked
+    (by beating him, or giving him the item he asks for) and you open the shop again.
     """
     display_name = "Create Hint Automatically"
-    default = 1
-
-class CreateHintAutomaticallyExtraShop(Toggle):
-    """
-    Create a hint for extra shop items. Can be useful to know what's behind them
-    """
-    display_name = "Create Hint Automatically for Extra items"
     default = 1
 
 class ClairObscurStartInventory(StartInventory):
@@ -539,7 +532,6 @@ class ClairObscurOptions(PerGameCommonOptions):
     max_price_shop: MaxPriceShop
     show_shop_items: ShowShopItems
     create_hint: CreateHintAutomaticallyShop
-    create_hint_extra: CreateHintAutomaticallyExtraShop
 
     # Consumables
     consumable_roll_type: ConsumableRollType
@@ -564,7 +556,6 @@ OPTIONS_GROUP = [
             MaxPriceShop,
             ShowShopItems,
             CreateHintAutomaticallyShop,
-            CreateHintAutomaticallyExtraShop,
         ]),
     OptionGroup(
         "Fillers & Consumables", [

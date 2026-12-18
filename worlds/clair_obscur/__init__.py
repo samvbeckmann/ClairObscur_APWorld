@@ -297,8 +297,7 @@ class ClairObscurWorld(World):
 
                 # SHOP
                 "shopsanity", "location_per_shop", "extra_location_per_shop", "randomize_shop_sizes",
-                "show_shop_items", "create_hint",
-                "create_hint_extra"
+                "show_shop_items", "create_hint"
             ),
 
             "totals": {
