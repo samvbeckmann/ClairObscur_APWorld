@@ -63,7 +63,7 @@ class TestShopPrices(SlotDataAssertions, ClairObscurTestBase):
             with self.subTest(shop=shop_name):
                 entry = shops[shop_name]
                 self.assertEqual(3, len(entry["prices"]))
-                self.assertEqual(2 if shop.has_fight else 0, len(entry["extra_prices"]))
+                self.assertEqual(2 if shop.unlock_item else 0, len(entry["extra_prices"]))
                 for price in entry["prices"] + entry["extra_prices"]:
                     self.assertGreaterEqual(price, 1000)
                     self.assertLessEqual(price, 5000)
@@ -92,7 +92,7 @@ class TestRandomShopSizes(SlotDataAssertions, ClairObscurTestBase):
             with self.subTest(shop=shop_name):
                 slots, extra_slots = self.world.shop_sizes[shop_name]
                 self.assertTrue(2 <= slots <= 6)
-                if shop.has_fight:
+                if shop.unlock_item:
                     self.assertTrue(0 <= extra_slots <= 5)
                 else:
                     self.assertEqual(0, extra_slots)
@@ -126,7 +126,7 @@ class TestShopSizeMinimumAboveMaximum(SlotDataAssertions, ClairObscurTestBase):
     def test_every_shop_falls_back_to_the_maximum(self) -> None:
         for shop_name, shop in data.shops.items():
             with self.subTest(shop=shop_name):
-                self.assertEqual((3, 1 if shop.has_fight else 0), self.world.shop_sizes[shop_name])
+                self.assertEqual((3, 1 if shop.unlock_item else 0), self.world.shop_sizes[shop_name])
 
 
 class TestChromaFixedRange(SlotDataAssertions, ClairObscurTestBase):

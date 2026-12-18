@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 
 from BaseClasses import Location, Region, LocationProgressType
 from .const import BASE_OFFSET, LOCATION_OFFSET, EXCLUDED_SHOPS, MAX_SHOP_SLOT, SHOP_ID_BASE, SHOP_ID_RESERVED, \
-    TOWER_REGION, TOWER_STAIRCASE_LOCATION, FILLER_ONLY_REGIONS, FILLER_ONLY_JOURNALS
+    TOWER_REGION, TOWER_STAIRCASE_LOCATION, FILLER_ONLY_REGIONS, FILLER_ONLY_JOURNALS, FILLER_ONLY_TYPES
 from .tracker import item_rule
 from .game_data import data, ClairObscurLocationData, ClairObscurShopData
 from .options import ExcludeSuperbosses, ExcludeEndlessTower, ExcludeEndgameLocations, GestralBeachRewards
@@ -81,9 +81,10 @@ def create_shop_locations(world: "ClairObscurWorld", region: Region, shop: Clair
     for i in range(1, slots + 1):
         create_shop_location(world, region, shop, f"Item {i}")
 
-    if not shop.has_fight:
+    if not shop.unlock_item:
         return
 
+    # Extra stock comes with the shop's unlock item: from beating the merchant, or an item he asks for
     for i in range(1, extra_slots + 1):
         extra = create_shop_location(world, region, shop, f"Extra Item {i}")
         add_rule(extra, lambda state, itm=shop.unlock_item, pl=world.player: state.has(itm, pl))
@@ -185,7 +186,8 @@ def create_locations(world: "ClairObscurWorld", regions: dict[str, Region]) -> N
                     location_data.type == "Superboss"):
                 location.progress_type = LocationProgressType.EXCLUDED
 
-            if region_name in FILLER_ONLY_REGIONS or location_name in FILLER_ONLY_JOURNALS:
+            if (region_name in FILLER_ONLY_REGIONS or location_name in FILLER_ONLY_JOURNALS or
+                    location_data.type in FILLER_ONLY_TYPES):
                 location.progress_type = LocationProgressType.EXCLUDED
 
             if location_name in unconfirmed_location_names:
@@ -224,6 +226,7 @@ def create_location_name_to_ap_id() -> dict[str, int]:
         if shop.has_fight:
             name_to_ap_id[shop_location_name(shop, "Fight")] = offset_location_value(shop_base_id + MAX_SHOP_SLOT)
 
+        if shop.unlock_item:
             for i in range(1, MAX_SHOP_SLOT + 1):
                 name_to_ap_id[shop_location_name(shop, f"Extra Item {i}")] = \
                     offset_location_value(shop_base_id + MAX_SHOP_SLOT + i)

@@ -4,7 +4,7 @@ import settings
 from BaseClasses import ItemClassification, Tutorial
 from Options import OptionError
 from worlds.AutoWorld import WebWorld, World
-from .const import BASE_OFFSET, MAX_GEAR_LEVEL, GOAL_REGIONS, GOAL_LEVEL_CAPS
+from .const import BASE_OFFSET, MAX_GEAR_LEVEL, GOAL_REGIONS, GOAL_LEVEL_CAPS, OLD_KEY
 from .game_data import data
 from .items import create_item_name_to_ap_id, ClairObscurItem, offset_item_value, \
     create_item_groups, reverse_offset_item_value
@@ -370,7 +370,7 @@ class ClairObscurWorld(World):
             # Only roll when there is a range, so a seed without the option keeps the same random sequence
             slots = self.random.randint(low, high) if low < high else high
             extra_slots = 0
-            if shop.has_fight:
+            if shop.unlock_item:
                 extra_slots = self.random.randint(extra_low, extra_high) if extra_low < extra_high else extra_high
             sizes[shop_name] = (slots, extra_slots)
 
@@ -416,8 +416,11 @@ class ClairObscurWorld(World):
 
     def create_item_by_id(self, item_id: int) -> ClairObscurItem:
         item_data = data.items[item_id]
+        classification = item_data.classification
+        if item_data.name == OLD_KEY and not self.options.journal_locations:
+            classification = ItemClassification.filler
 
-        return ClairObscurItem(item_data.name, item_data.classification, offset_item_value(item_id), self.player)
+        return ClairObscurItem(item_data.name, classification, offset_item_value(item_id), self.player)
 
     def get_pre_fill_items(self) -> list[ClairObscurItem]:
         return [self.create_item(self.get_filler_item_name())]

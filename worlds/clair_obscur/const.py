@@ -20,12 +20,17 @@ EXCLUDED_SHOPS = frozenset({"Noco"})
 # The Endless Tower is one region; each check in it has its own gear level
 # Every check here only ever gets filler: the canvases need five characters, which logic can't promise early
 FILLER_ONLY_REGIONS = frozenset({"The Chosen Path"})
-# Journals that can be missed for good only hold filler (Fracture Survivor needs the prologue's Old Key).
-# The world map journals the guides disagreed on (Expeditions 37, 43, 47 and 64, Verso, Julie Search and Rescue)
-# were confirmed by pickups in Dec 2026 and are normal checks.
-FILLER_ONLY_JOURNALS = frozenset({
-    "Old Lumiere: Journal - Fracture Survivor",
-})
+# Journals that can be missed for good only hold filler. None are left: Fracture Survivor needs the Old Key, which
+# is an item. The world map journals the guides disagreed on (Expeditions 37, 43, 47 and 64, Verso,
+# Julie Search and Rescue) were confirmed by pickups in Dec 2026 and are normal checks.
+FILLER_ONLY_JOURNALS: frozenset[str] = frozenset()
+
+# Rewards for handing a quest item to a friendly Nevron or Gestral: they can be missed (kill the Nevron first,
+# or finish Act 1 before Karatom's fight), so they only hold filler
+FILLER_ONLY_TYPES = frozenset({"Quest Reward"})
+
+# Only gates a check when journals are locations
+OLD_KEY = "Old Key"
 
 TOWER_REGION = "Endless Tower"
 TOWER_STAIRCASE_LOCATION = "Endless Tower: Underneath the right staircase"
