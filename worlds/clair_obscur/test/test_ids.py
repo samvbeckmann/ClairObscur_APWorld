@@ -20,6 +20,9 @@ RENAMED_ITEMS: dict[str, str] = {
     "Resplendent Chroma Catalyst (5)": "Resplendent Chroma Catalyst",
     "Grandiose Chroma Catalyst (5)": "Grandiose Chroma Catalyst",
     "Colour of Lumina (5)": "Colour of Lumina",
+    # The journal named Reacher is found in Renoir's Atelier; the one named Sirene off The Reacher
+    "Journal - Unknown (Reacher)": "Journal - Unknown (Renoir's Atelier)",
+    "Journal - Unknown (Sirene)": "Journal - Unknown (Reacher)",
 }
 
 RENAMED_LOCATIONS: dict[str, str] = {
