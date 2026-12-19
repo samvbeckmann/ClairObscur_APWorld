@@ -40,6 +40,8 @@ RENAMED_LOCATIONS: dict[str, str] = {
 # Retired locations keep their IDs reserved; do not reuse them for new checks.
 RETIRED_LOCATIONS: dict[str, int] = {
     "Cemetery: Defeat the Nevron": 333712,
+    # Only one pickup exists on the island: Chest_SmallLevel_Visages_2 was never found
+    "Isle of the Eyes: Item 2": 333708,
 }
 
 

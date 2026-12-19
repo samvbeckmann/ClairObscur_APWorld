@@ -509,7 +509,6 @@ class TestSplitSharedChecks(ClairObscurTestBase):
     def test_each_chest_is_in_its_own_area(self) -> None:
         for name, region in [("Ancient Sanctuary: Entrance - Across bridge", "Ancient Sanctuary"),
                              ("Forgotten Battlefield: Fort Ruins - In left ruins near dead end", "Forgotten Battlefield"),
-                             ("Isle of the Eyes: Item 2", "Isle of the Eyes"),
                              ("The Crows: Item", "The Crows"),
                              ("Esquies Nest: Get Outta My Way! - Go right from Sunniso", "Esquie's Nest"),
                              ("Monolith: Tainted Lumiere - Left before Expedition Flag", "The Monolith")]:
@@ -518,5 +517,4 @@ class TestSplitSharedChecks(ClairObscurTestBase):
     def test_old_ids_stay_with_the_first_chest(self) -> None:
         ids = self.world.location_name_to_id
         self.assertEqual(333306, ids["Ancient Sanctuary: Entrance - Across bridge"])
-        self.assertEqual(333708, ids["Isle of the Eyes: Item 2"])
         self.assertEqual(333872, ids["Esquies Nest: Get Outta My Way! - Go right from Sunniso"])
