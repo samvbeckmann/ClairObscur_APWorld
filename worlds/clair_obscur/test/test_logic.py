@@ -481,7 +481,7 @@ class TestComparedWithPackAgain(ClairObscurTestBase):
 
     def test_isle_of_the_eyes_chest_is_free_but_its_bosses_need_gear(self) -> None:
         state = self.state_without(*UPGRADE_ITEMS)
-        self.assertTrue(state.can_reach_location("Isle of the Eyes: Item 1", self.player))
+        self.assertTrue(state.can_reach_location("Isle of the Eyes: Behind the giant head statue", self.player))
         self.assertFalse(state.can_reach_location("Isle of the Eyes: Petank", self.player))
 
     def test_lampmaster_needs_flight_to_put_the_parts_in(self) -> None:
