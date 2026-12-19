@@ -511,3 +511,10 @@ class TestGrandisExtraStock(ClairObscurTestBase):
         self.assertTrue(all(location.can_reach(state) for location in extras))
         state.remove(self.world.create_item("Eternal Ice"))
         self.assertFalse(any(location.can_reach(state) for location in extras))
+
+
+class TestAutoEquipCosmetics(ClairObscurTestBase):
+    options = {"auto_equip_cosmetics": True}
+
+    def test_sent_to_the_mod(self) -> None:
+        self.assertEqual(1, self.world.fill_slot_data()["options"]["auto_equip_cosmetics"])

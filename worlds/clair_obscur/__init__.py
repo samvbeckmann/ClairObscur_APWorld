@@ -293,7 +293,7 @@ class ClairObscurWorld(World):
                 "gold_tax_percent",
 
                 # Cosmetics
-                "cosmetic_shuffle", "deluxe_edition_cosmetics", "randomize_starting_looks",
+                "cosmetic_shuffle", "deluxe_edition_cosmetics", "randomize_starting_looks", "auto_equip_cosmetics",
 
                 # SHOP
                 "shopsanity", "location_per_shop", "extra_location_per_shop", "randomize_shop_sizes",
