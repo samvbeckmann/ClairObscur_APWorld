@@ -147,6 +147,13 @@ class RandomizeStartingLooks(Toggle):
     """
     display_name = "Randomize Starting Looks"
 
+class AutoEquipCosmetics(Toggle):
+    """
+    Each outfit or hairstyle you receive is put on its character straight away (after the battle, if you are in one).
+    You can still change looks at camp as usual.
+    """
+    display_name = "Auto-Equip Cosmetics"
+
 class ShuffleMonocoFeet(Toggle):
     """
     Shuffles the 44 enemy feet that teach Monoco his skills into the item pool, in place of filler.
@@ -505,6 +512,7 @@ class ClairObscurOptions(PerGameCommonOptions):
     cosmetic_shuffle: CosmeticShuffle
     deluxe_edition_cosmetics: DeluxeEditionCosmetics
     randomize_starting_looks: RandomizeStartingLooks
+    auto_equip_cosmetics: AutoEquipCosmetics
     starting_char: StartingCharacter
     progressive_upgrade_count: ProgressiveUpgradeCount
     max_equip_level: MaxEquipLevel
@@ -574,6 +582,7 @@ OPTIONS_GROUP = [
             CosmeticShuffle,
             DeluxeEditionCosmetics,
             RandomizeStartingLooks,
+            AutoEquipCosmetics,
             ClairObscurStartInventory,
         ]),
 ]
