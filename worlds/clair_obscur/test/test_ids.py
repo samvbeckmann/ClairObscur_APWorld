@@ -23,6 +23,7 @@ RENAMED_ITEMS: dict[str, str] = {
 }
 
 RENAMED_LOCATIONS: dict[str, str] = {
+    "Isle of the Eyes: Item 1": "Isle of the Eyes: Behind the giant head statue",
     "Endless Night Sanctuary: Warrior' Route - Near expeditioner corpse":
         "Endless Night Sanctuary: Warrior's Route - Near expeditioner corpse",
     "Endless Night Sanctuary: Entrance - Right path before Warrior' Route flag":
