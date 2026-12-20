@@ -518,3 +518,29 @@ class TestAutoEquipCosmetics(ClairObscurTestBase):
 
     def test_sent_to_the_mod(self) -> None:
         self.assertEqual(1, self.world.fill_slot_data()["options"]["auto_equip_cosmetics"])
+
+
+class TestFamilyPortrait(ClairObscurTestBase):
+    options = {"goal": "simon", "exclude_endgame_locations": "included"}
+
+    def test_portrait_pickup_is_a_normal_check(self) -> None:
+        from BaseClasses import LocationProgressType
+        location = self.world.get_location("The Canvas: Family Portrait")
+        self.assertEqual(LocationProgressType.DEFAULT, location.progress_type)
+        self.assertEqual("The Monolith", location.parent_region.name)
+
+    def test_atelier_checks_need_the_portrait(self) -> None:
+        for name in ("Manor: Renoir's Atelier", "Manor: Journal - Unknown (Renoir's Atelier)"):
+            if name not in self.multiworld.regions.location_cache[self.player]:
+                continue
+            with self.subTest(location=name):
+                state = self.multiworld.get_all_state(False)
+                state.remove(self.world.create_item("Manor Family Canvas"))
+                self.assertFalse(self.world.get_location(name).can_reach(state))
+
+
+class TestFamilyPortraitPaintressGoal(ClairObscurTestBase):
+    options = {"goal": "paintress", "exclude_endgame_locations": "excluded"}
+
+    def test_portrait_pickup_is_after_the_paintress(self) -> None:
+        self.assertNotIn("The Canvas: Family Portrait", self.multiworld.regions.location_cache[self.player])
