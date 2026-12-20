@@ -523,11 +523,15 @@ class TestAutoEquipCosmetics(ClairObscurTestBase):
 class TestFamilyPortrait(ClairObscurTestBase):
     options = {"goal": "simon", "exclude_endgame_locations": "included"}
 
-    def test_portrait_pickup_is_a_normal_check(self) -> None:
+    def test_portrait_pickup_is_a_sky_check_behind_four_rocks(self) -> None:
         from BaseClasses import LocationProgressType
-        location = self.world.get_location("The Canvas: Family Portrait")
+        location = self.world.get_location("World Map: The Canvas - Family Portrait")
         self.assertEqual(LocationProgressType.DEFAULT, location.progress_type)
-        self.assertEqual("The Monolith", location.parent_region.name)
+        self.assertEqual("WM: Sky", location.parent_region.name)
+        state = self.multiworld.get_all_state(False)
+        state.remove(self.world.create_item("Progressive Rock"))
+        state.remove(self.world.create_item("Progressive Rock"))
+        self.assertFalse(location.can_reach(state))
 
     def test_atelier_checks_need_the_portrait(self) -> None:
         for name in ("Manor: Renoir's Atelier", "Manor: Journal - Unknown (Renoir's Atelier)"):
@@ -542,5 +546,5 @@ class TestFamilyPortrait(ClairObscurTestBase):
 class TestFamilyPortraitPaintressGoal(ClairObscurTestBase):
     options = {"goal": "paintress", "exclude_endgame_locations": "excluded"}
 
-    def test_portrait_pickup_is_after_the_paintress(self) -> None:
-        self.assertNotIn("The Canvas: Family Portrait", self.multiworld.regions.location_cache[self.player])
+    def test_portrait_pickup_is_in_a_paintress_seed(self) -> None:
+        self.assertIn("World Map: The Canvas - Family Portrait", self.multiworld.regions.location_cache[self.player])
