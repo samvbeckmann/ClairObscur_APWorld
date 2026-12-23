@@ -75,26 +75,26 @@ def lua_value(v):
 
 
 def load_pack_sections():
-    """Every logic section: full id 'Location/Child location/Section' -> list of rule lists to AND (parents first)"""
+    """Every logic section: full id 'Location/Section' -> list of rule lists to AND (parents first)"""
     sections = {}
 
-    def walk(node, chain, parents=""):
+    def walk(node, chain):
         if isinstance(node, list):
             for child in node:
-                walk(child, chain, parents)
+                walk(child, chain)
             return
         if not isinstance(node, dict):
             return
         own = node.get("access_rules") or []
         here = chain + ([own] if own else [])
-        name = parents + (node.get("name") or "")
+        name = node.get("name")
         for section in node.get("sections", []):
             if "ref" in section:
                 continue
             rules = section.get("access_rules") or []
             sections[f"{name}/{section.get('name')}"] = here + ([rules] if rules else [])
         for child in node.get("children", []):
-            walk(child, here, name + "/")
+            walk(child, here)
 
     for f in glob.glob(f"{PACK}/locations/**/*.json", recursive=True):
         if "raw_" in f:
