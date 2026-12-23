@@ -500,6 +500,16 @@ class TestQuestItems(ClairObscurTestBase):
             self.assertTrue(self.world.create_item(name).classification & ItemClassification.progression, name)
 
 
+class TestJarFreeAim(ClairObscurTestBase):
+    options = {"goal": "simon", "shuffle_free_aim": True}
+
+    def test_jar_needs_free_aim_to_light_the_lamp(self) -> None:
+        location = self.world.get_location("Spring Meadows: Jar - Give the Resin")
+        state = self.multiworld.get_all_state(False)
+        state.remove(self.world.create_item("Free Aim"))
+        self.assertFalse(location.can_reach(state))
+
+
 class TestGrandisExtraStock(ClairObscurTestBase):
     options = {"goal": "simon", "exclude_endgame_locations": "included", "shopsanity": True}
 
