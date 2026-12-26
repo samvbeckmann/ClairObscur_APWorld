@@ -33,11 +33,10 @@
 ## Connecting to a game
 1. In the main menu, there is an "Archipelago" button. If you don't find it, your installation is not correct.
 2. Enter your rooms information like this example:
-  * __Host__ : archipelago.gg
-  * __Port__ : 69420
+  * __Server__ : archipelago.gg:69420
   * __Slot__ : MaelleLaPlusBelle
   * __Password__ :
-3. Click on "Connect" and wait until it says connected.
+3. Click on "Connect" and wait until it says connected. The next time you start the game, it connects to this server by itself.
 4. Create a new save if you are connected for the first time. The prologue will be skipped, it's normal.
 
 ## Further Reading
