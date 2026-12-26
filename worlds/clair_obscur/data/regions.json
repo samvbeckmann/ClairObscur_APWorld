@@ -976,7 +976,6 @@
             "World Map: Frost Eveque",
             "World Map: Grosse Tete",
             "Lost Gestral near Monoco's Station",
-            "World Map: Journal - Expedition 47",
             "Stone Quarry: Journal - Expedition 48"
         ]
     },
@@ -992,6 +991,7 @@
         "region_name": "WM: Second Continent NW",
         "level": 1,
         "locations": [
+            "World Map: Journal - Expedition 47",
             "World Map: Second Continent - Ruins far south of Old Lumiere entrance",
             "World Map: Second Continent - Outside Old Lumiere",
             "World Map: Second Continent - Ruins near bent lighthouse",
