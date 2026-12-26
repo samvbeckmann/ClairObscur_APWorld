@@ -31,11 +31,10 @@
 ## Se connecter à la salle
 1. Dans le menu principal, il devrait y avoir un bouton "Archipelago". Si c'est pas le cas, l'installation est incorrecte
 2. Rentrez les informations de la salle, voici un exemple:
-  * __Host__ : archipelago.gg
-  * __Port__ : 69420
+  * __Server__ : archipelago.gg:69420
   * __Slot__ : MaelleLaPlusBelle
   * __Password__ :
-3. Cliquez sur "Connect" et patientez jusqu'à que ce soit écrit: "Connected".
+3. Cliquez sur "Connect" et patientez jusqu'à que ce soit écrit: "Connected". Au prochain lancement, le jeu se connectera tout seul à ce serveur.
 4. Créez une nouvelle sauvegarde si vous vous connectez à la salle pour la première fois. Le prologue va être passé, c'est normal.
 
 ## Pour aller plus loin
