@@ -27,6 +27,7 @@ RENAMED_ITEMS: dict[str, str] = {
 
 RENAMED_LOCATIONS: dict[str, str] = {
     "Isle of the Eyes: Item 1": "Isle of the Eyes: Behind the giant head statue",
+    "Isle of the Eyes: Item 2": "Isle of the Eyes: On top of the central plateau",
     "The Canvas: Journal - Unknown (Sirene)": "Manor: Journal - Unknown (Renoir's Atelier)",
     "Endless Night Sanctuary: Warrior' Route - Near expeditioner corpse":
         "Endless Night Sanctuary: Warrior's Route - Near expeditioner corpse",
@@ -45,8 +46,6 @@ RENAMED_LOCATIONS: dict[str, str] = {
 # Retired locations keep their IDs reserved; do not reuse them for new checks.
 RETIRED_LOCATIONS: dict[str, int] = {
     "Cemetery: Defeat the Nevron": 333712,
-    # Only one pickup exists on the island: Chest_SmallLevel_Visages_2 was never found
-    "Isle of the Eyes: Item 2": 333708,
 }
 
 
