@@ -482,6 +482,7 @@ class TestComparedWithPackAgain(ClairObscurTestBase):
     def test_isle_of_the_eyes_chest_is_free_but_its_bosses_need_gear(self) -> None:
         state = self.state_without(*UPGRADE_ITEMS)
         self.assertTrue(state.can_reach_location("Isle of the Eyes: Behind the giant head statue", self.player))
+        self.assertTrue(state.can_reach_location("Isle of the Eyes: On top of the central plateau", self.player))
         self.assertFalse(state.can_reach_location("Isle of the Eyes: Petank", self.player))
 
     def test_lampmaster_needs_flight_to_put_the_parts_in(self) -> None:
@@ -509,6 +510,7 @@ class TestSplitSharedChecks(ClairObscurTestBase):
     def test_each_chest_is_in_its_own_area(self) -> None:
         for name, region in [("Ancient Sanctuary: Entrance - Across bridge", "Ancient Sanctuary"),
                              ("Forgotten Battlefield: Fort Ruins - In left ruins near dead end", "Forgotten Battlefield"),
+                             ("Isle of the Eyes: On top of the central plateau", "Isle of the Eyes"),
                              ("The Crows: Item", "The Crows"),
                              ("Esquies Nest: Get Outta My Way! - Go right from Sunniso", "Esquie's Nest"),
                              ("Monolith: Tainted Lumiere - Left before Expedition Flag", "The Monolith")]:
