@@ -154,6 +154,23 @@ class AutoEquipCosmetics(Toggle):
     """
     display_name = "Auto-Equip Cosmetics"
 
+class ShuffleEnemies(Choice):
+    """
+    Shuffles which enemies you meet in battle. Every enemy still appears somewhere, and stats follow the battle's level.
+    Enemies walking around keep their looks: you see who you are up against once the battle starts.
+    Battles keep their checks. Logic doesn't take this into account, so expect some very uneven fights.
+    Tutorials, merchants, quest duels, Petanks and the bosses tied to their arena (Paintress, Curator, the Axons,
+    Renoir, Simon, Osquio) stay in place. The Endless Tower is shuffled on its own.
+    Off: Enemies are where they always are.
+    Separate: Bosses and Alphas trade places with each other, and so do the other enemies.
+    Full: Everything is shuffled together. The first Lancelier you meet could be a boss.
+    """
+    display_name = "Shuffle Enemies"
+    option_off = 0
+    option_separate = 1
+    option_full = 2
+    default = 0
+
 class ShuffleMonocoFeet(Toggle):
     """
     Shuffles the 44 enemy feet that teach Monoco his skills into the item pool, in place of filler.
@@ -505,6 +522,7 @@ class ClairObscurOptions(PerGameCommonOptions):
     gestral_beach_rewards: GestralBeachRewards
     exclude_superbosses: ExcludeSuperbosses
     gestral_shuffle: ShuffleLostGestrals
+    shuffle_enemies: ShuffleEnemies
     shuffle_monoco_feet: ShuffleMonocoFeet
     shuffle_gradient_attacks: ShuffleGradientAttacks
     shuffle_painter_skills: ShufflePainterSkills
