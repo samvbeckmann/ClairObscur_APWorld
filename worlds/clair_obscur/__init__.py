@@ -283,6 +283,9 @@ class ClairObscurWorld(World):
                 "exclude_endgame_locations", "exclude_endless_tower", "exclude_superbosses",
                 "gestral_beach_rewards",
 
+                # Enemies
+                "shuffle_enemies",
+
                 # Chroma
                 "chroma_pack_type", "min_chroma_pack", "max_chroma_pack",
 

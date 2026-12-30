@@ -530,6 +530,13 @@ class TestAutoEquipCosmetics(ClairObscurTestBase):
         self.assertEqual(1, self.world.fill_slot_data()["options"]["auto_equip_cosmetics"])
 
 
+class TestShuffleEnemies(ClairObscurTestBase):
+    options = {"shuffle_enemies": "full"}
+
+    def test_sent_to_the_mod(self) -> None:
+        self.assertEqual(2, self.world.fill_slot_data()["options"]["shuffle_enemies"])
+
+
 class TestFamilyPortrait(ClairObscurTestBase):
     options = {"goal": "simon", "exclude_endgame_locations": "included"}
 
